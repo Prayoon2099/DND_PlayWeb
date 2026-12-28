@@ -10,7 +10,7 @@ $('homeBtn').onclick=()=>{location.hash=''};
 function loadStage(id){
  let saved=null;
  try{saved=JSON.parse(localStorage.getItem(saveKey(id))||(id==='GAME_Fantasy'?localStorage.getItem('dnd-stage'):null))}catch(e){}
- const s={...blank(),...saved},scenes=GAMES[id].scenes;
+ const s={...blank(),...saved,music:''},scenes=GAMES[id].scenes; /* เปิดเกมใหม่ยังไม่เล่นเพลง */
  if(!scenes[s.scene])s.scene=Object.keys(scenes)[0];
  return s;
 }
@@ -24,7 +24,7 @@ function openGame(id){
  commit();
 }
 function showHome(){
- gameId=null;S=blank();resetStage();setAmb('none');flush(); /* ผู้เล่นจะเห็น "รอผู้คุมเลือกเกม" */
+ gameId=null;S=blank();resetStage();stopClips();applySound();flush(); /* ผู้เล่นจะเห็น "รอผู้คุมเลือกเกม" */
  $('home').hidden=false;$('play').hidden=true;$('homeBtn').hidden=true;
  $('title').textContent='โรงละครนักผจญภัย';
 }

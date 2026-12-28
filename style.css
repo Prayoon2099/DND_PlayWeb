@@ -37,6 +37,11 @@ body.player canvas{border-radius:0;max-height:100vh;object-fit:contain}
 body.player .float{display:flex}.float.idle{opacity:0}
 .float:focus-within{opacity:1}
 
+summary{cursor:pointer;padding:4px 0;font-weight:600}
+details .grid{margin:4px 0 6px}
+details button{min-width:0;overflow-wrap:anywhere}
+a{color:var(--gold)}
+
 /* หน้าเลือกเกม */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;border-radius:10px}

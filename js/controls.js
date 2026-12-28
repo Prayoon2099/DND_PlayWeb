@@ -3,7 +3,7 @@ const btn=(parent,label,fn)=>{const b=document.createElement('button');b.type='b
 const picks=[];
 const game=()=>GAMES[gameId];
 const charOf=k=>game().characters[k.kind];
-function commit(){renderDesk();setAmb(S.amb);flush()}
+function commit(){renderDesk();applySound();flush()}
 function choices(id,map,key){for(const [v,n] of Object.entries(map)){const b=btn($(id),n,()=>{S[key]=v;commit()});picks.push([b,key,v])}}
 const tok=()=>S.tokens.find(k=>k.id===selected);
 const change=fn=>{const k=tok();if(k){fn(k);commit()}};
@@ -20,7 +20,26 @@ function buildGameControls(){
  $('scenes').textContent='';$('newKind').textContent='';
  choices('scenes',Object.fromEntries(Object.entries(game().scenes).map(([k,v])=>[k,v.name])),'scene');
  for(const [v,c] of Object.entries(game().characters))$('newKind').add(new Option(c.name,v));
+ buildSoundFolders();
 }
+
+/* เสียงจากไฟล์: 1 โฟลเดอร์ = 1 หมวดที่พับ/กางได้ */
+function buildSoundFolders(){
+ const box=$('mySounds');box.textContent='';
+ const cats=game().sounds||[];
+ if(!cats.length)box.textContent='ยังไม่มีไฟล์เสียง';
+ for(const cat of cats){
+  const d=document.createElement('details'),sum=document.createElement('summary'),grid=document.createElement('div');
+  sum.textContent=cat.folder+' ('+cat.files.length+')'+(cat.loop===false?'':' · วนซ้ำ');grid.className='grid';d.open=true;d.append(sum,grid);box.appendChild(d);
+  for(const f of cat.files){
+   const path=soundPath(cat,f);
+   if(cat.loop===false)btn(grid,soundName(f),()=>{if(!ac)enableSound();S.clip={n:Date.now(),file:path};playClip(path);commit()});
+   else btn(grid,soundName(f),()=>{if(!ac)enableSound();S.music=S.music===path?'':path;commit()}).dataset.music=path; /* กดซ้ำ = หยุด */
+  }
+ }
+}
+$('stopMine').onclick=()=>{S.music='';S.clip={n:Date.now(),file:''};stopClips();commit()};
+$('mvol').oninput=()=>{S.mvol=+$('mvol').value;commit()};
 
 /* ตัวละครใหม่เริ่มแบบซ่อนเสมอ ผู้คุมต้องกด "แสดง" ผู้เล่นจึงเห็น */
 function addToken(){
@@ -47,6 +66,8 @@ for(const [v,n] of Object.entries(TABS)){const b=btn($('tabs'),n,()=>{document.q
 function renderDesk(){
  picks.forEach(([b,key,v])=>b.classList.toggle('on',S[key]===v));
  $('curtain').textContent=S.curtain?'เปิดม่านให้ผู้เล่นดู':'ปิดม่าน';$('curtain').classList.toggle('on',S.curtain);
+ document.querySelectorAll('[data-music]').forEach(b=>b.classList.toggle('on',b.dataset.music===S.music));
+ $('mvol').value=S.mvol;
  const list=$('list');list.textContent='';
  if(!S.tokens.length)list.textContent='ยังไม่มีตัวละคร เพิ่มได้จากด้านบน';
  for(const k of S.tokens){const row=document.createElement('div');row.className='tok';

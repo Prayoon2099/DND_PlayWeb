@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>อัปเดตรายการเสียง</title>
+<link rel="stylesheet" href="style.css">
+<style>main{max-width:640px;margin:auto;padding:16px}pre{white-space:pre-wrap;background:var(--panel);padding:12px;border-radius:8px}</style>
+</head>
+<body>
+<main>
+ <h1>อัปเดตรายการเสียง</h1>
+ <ol>
+  <li>วางไฟล์เสียงใน <code>games/ชื่อเกม/assets/sounds/ชื่อหมวด/</code></li>
+  <li>กดปุ่มด้านล่าง แล้วเลือกโฟลเดอร์เกม เช่น <code>GAME_Fantasy</code> และอนุญาตให้แก้ไขไฟล์</li>
+  <li>รีเฟรชหน้าเกม</li>
+ </ol>
+ <p class="hint">หมวดที่ชื่อขึ้นต้นด้วย "เอฟเฟกต์" เล่นครั้งเดียว หมวดอื่นเป็นเพลงที่วนซ้ำ ใช้ได้บน Chrome หรือ Edge</p>
+ <button id="pick">เลือกโฟลเดอร์เกม</button>
+ <pre id="out" hidden></pre>
+</main>
+<script>
+const AUDIO=/\.(mp3|ogg|wav|m4a)$/i;
+const out=text=>{const el=document.getElementById('out');el.hidden=false;el.textContent=text};
+const byName=(a,b)=>a.localeCompare(b,'th',{numeric:true});
+
+async function update(gameDir){
+ await gameDir.getFileHandle('game.js'); /* ตรวจว่าเลือกโฟลเดอร์เกมจริง */
+ const assets=await gameDir.getDirectoryHandle('assets',{create:true});
+ const sounds=await assets.getDirectoryHandle('sounds',{create:true});
+ const list=[];
+ for await(const [folder,dir] of sounds.entries()){
+  if(dir.kind!=='directory')continue;
+  const files=[];
+  for await(const [name,h] of dir.entries())if(h.kind==='file'&&AUDIO.test(name))files.push(name);
+  if(files.length)list.push({folder,loop:!/^(เอฟเฟกต์|sfx)/i.test(folder),files:files.sort(byName)});
+ }
+ list.sort((a,b)=>byName(a.folder,b.folder));
+ const text='/* สร้างโดย sound-list.html  (ชื่อปุ่ม = ชื่อไฟล์, หมวด = ชื่อโฟลเดอร์) */\ngameSounds('+JSON.stringify(list,null,1)+');\n';
+ const w=await (await gameDir.getFileHandle('sounds.js',{create:true})).createWritable();
+ await w.write(text);await w.close();
+ return list;
+}
+document.getElementById('pick').onclick=async()=>{
+ if(!window.showDirectoryPicker){out('เบราว์เซอร์นี้ไม่รองรับ ให้เปิดหน้านี้ด้วย Chrome หรือ Edge หรือแก้ sounds.js เอง');return}
+ try{
+  const list=await update(await showDirectoryPicker({mode:'readwrite'}));
+  out('บันทึก sounds.js แล้ว\n\n'+(list.map(c=>c.folder+' ('+c.files.length+' ไฟล์)\n  '+c.files.join('\n  ')).join('\n')||'ยังไม่พบไฟล์เสียงในโฟลเดอร์ย่อยของ assets/sounds'));
+ }catch(e){
+  if(e.name==='AbortError')return;
+  out(e.name==='NotFoundError'?'ไม่พบ game.js กรุณาเลือกโฟลเดอร์เกม เช่น games/GAME_Fantasy':'ทำไม่สำเร็จ: '+e.message);
+ }
+};
+</script>
+</body>
+</html>

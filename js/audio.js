@@ -3,7 +3,7 @@ let ac=null,master=null,noiseBuf=null,ambStop=null,ambName='none',vol=.7;
 function enableSound(){
  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();master=ac.createGain();master.gain.value=vol;master.connect(ac.destination);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
- ac.resume();ambName=null;setAmb(S.amb);
+ ac.resume();ambName=null;applySound();
  $('soundBtn').textContent=$('pSound').textContent='เสียงเปิดแล้ว';
 }
 function tone(f,dur,{type='sine',gain=.2,to,at=0,out}={}){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out||master);o.start(t);o.stop(t+dur+.05)}
