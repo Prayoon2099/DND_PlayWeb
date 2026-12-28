@@ -2,12 +2,19 @@
    ใช้ภาพจากโค้ด:  รหัส:{name:'ชื่อ', art:'knight', height:220},
    ใช้ไฟล์รูป:      รหัส:{name:'ชื่อ', image:'assets/ชื่อไฟล์.png', height:220},
    height = ความสูงบนเวที (จอสูง 900), hp = เลือดเริ่มต้น (ผู้คุมแก้ในเกมได้)
-   stats = ค่าสถานะเริ่มต้น (ไม่ใส่ = 10 ทั้งหมด) */
+   stats = ค่าสถานะเริ่มต้น (ไม่ใส่ = 10 ทั้งหมด)
+   energy = แต้มใช้สกิล, skills = ความสามารถ (cost = น้ำหนัก), items = ของในกระเป๋า */
 gameCharacters({
  knight:  {name:'อัศวิน',     art:'knight',   height:220, hp:30,
-           stats:{str:16, dex:11, con:15, int:10, wis:11, cha:13}},
+           stats:{str:16, dex:11, con:15, int:10, wis:11, cha:13},
+           energy:6,
+           skills:[{name:'ฟันสุดแรง', desc:'โจมตีหนักใส่เป้าหมายเดียว', cost:2}],
+           items:[{name:'ดาบยาว', desc:'อาวุธประจำตัว'},{name:'ยาฟื้นพลัง', desc:'ฟื้นเลือดเล็กน้อย', qty:2}]},
  wizard:  {name:'จอมเวท',     art:'wizard',   height:230, hp:18,
-           stats:{str:8, dex:13, con:12, int:17, wis:13, cha:10}},
+           stats:{str:8, dex:13, con:12, int:17, wis:13, cha:10},
+           energy:10,
+           skills:[{name:'ลูกไฟ', desc:'ยิงลูกไฟระเบิดเป็นวง', cost:3},{name:'โล่เวท', desc:'ป้องกันการโจมตีครั้งถัดไป', cost:1}],
+           items:[{name:'คัมภีร์เวท', desc:'บันทึกคาถาที่เรียนมา'}]},
  rogue:   {name:'โจร',        art:'rogue',    height:210, hp:22,
            stats:{str:10, dex:17, con:12, int:13, wis:11, cha:12}},
  cleric:  {name:'นักบวช',     art:'cleric',   height:220, hp:24,

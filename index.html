@@ -23,7 +23,10 @@
  </section>
  <div class="main" id="play" hidden>
   <div class="stagewrap">
-   <canvas id="cv" width="1600" height="900" aria-label="เวทีฉาก"></canvas>
+   <div class="stagebox">
+    <canvas id="cv" width="1600" height="900" aria-label="เวทีฉาก"></canvas>
+    <div id="sheet" hidden><div class="panel"><button id="sheetClose">ปิดหน้าต่าง</button><div id="sheetBody"></div></div></div>
+   </div>
    <p class="hint">แตะตัวละครเพื่อเลือก แล้วแตะพื้นเพื่อสั่งเดิน หรือลากไปวางได้ ตัวที่จางคือผู้เล่นยังไม่เห็น</p>
   </div>
   <aside class="desk" id="desk" hidden>
@@ -69,6 +72,30 @@
     <div class="row" style="margin-top:6px"><button id="trayClear">ล้างถาด</button><button id="diceHide">เก็บลูกเต๋าออกจากจอ</button></div>
     <p class="hint" id="diceResult" aria-live="polite"></p>
    </section>
+   <section data-tab="kit" hidden>
+    <h2>ตัวละคร</h2><select id="kitWho" aria-label="ตัวละคร"></select>
+    <p class="hint">ยังไม่มีตัวละคร ให้เพิ่มในแท็บ "ตัวละคร" ก่อน</p>
+    <div id="kit" hidden>
+     <h2>แสดงให้ผู้เล่นดู</h2><div class="grid"><button id="showSkills">ความสามารถ</button><button id="showBag">กระเป๋า</button></div>
+     <h2>แต้มใช้สกิล</h2>
+     <div class="row hp"><label>เหลือ <input type="number" id="energy" min="0" max="999"></label><label>สูงสุด <input type="number" id="maxEnergy" min="0" max="999"></label></div>
+     <div class="row hp"><button id="energyDown">− 1</button><button id="energyUp">+ 1</button><button id="energyFull">เติมเต็ม</button></div>
+     <h2>ความสามารถ</h2><div class="stack" id="skillList"></div>
+     <div class="stack form">
+      <input type="text" id="skillName" maxlength="40" placeholder="ชื่อความสามารถ">
+      <textarea id="skillDesc" rows="2" maxlength="300" placeholder="รายละเอียด"></textarea>
+      <label class="row">น้ำหนัก (แต้มที่ใช้ต่อครั้ง) <input type="number" id="skillCost" min="0" max="999" value="1"></label>
+      <button id="skillSave">เพิ่มความสามารถ</button>
+     </div>
+     <h2>กระเป๋า</h2><div class="stack" id="itemList"></div>
+     <div class="stack form">
+      <input type="text" id="itemName" maxlength="40" placeholder="ชื่อไอเทม">
+      <textarea id="itemDesc" rows="2" maxlength="300" placeholder="รายละเอียด"></textarea>
+      <label class="row">จำนวน <input type="number" id="itemQty" min="1" max="999" value="1"></label>
+      <button id="itemSave">เพิ่มไอเทม</button>
+     </div>
+    </div>
+   </section>
    <section data-tab="fx" hidden>
     <h2>เอฟเฟกต์</h2><div class="grid" id="fx"></div>
     <h2>สภาพอากาศ</h2><div class="grid" id="weather"></div>
@@ -101,9 +128,11 @@
 <script src="js/hp.js"></script>
 <script src="js/dice.js"></script>
 <script src="js/stage.js"></script>
+<script src="js/sheet.js"></script>
 <script src="js/network.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/dice-controls.js"></script>
+<script src="js/inventory.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

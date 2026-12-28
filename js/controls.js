@@ -46,7 +46,7 @@ function addToken(){
  if(S.tokens.length>=MAX_TOKENS){status('ตัวละครเต็ม ('+MAX_TOKENS+' ตัว)');return}
  const kind=$('newKind').value,c=game().characters[kind];if(!c)return;
  const hp=c.hp||10,n=S.tokens.length,id='t'+Date.now().toString(36);
- S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',hp,maxHp:hp,showHp:true,stats:statsFor(c)});
+ S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',...kitFor(c),hp,maxHp:hp,showHp:true,stats:statsFor(c)});
  selected=id;$('newName').value='';commit();
 }
 $('add').onclick=addToken;
@@ -72,7 +72,7 @@ $('capShow').onclick=()=>{S.caption=$('caption').value.trim();commit()};
 $('capHide').onclick=()=>{S.caption='';commit()};
 $('notes').onchange=()=>{S.notes=$('notes').value.slice(0,4000);commit()};
 
-const TABS={scene:'ฉาก',actors:'ตัวละคร',dice:'ลูกเต๋า',fx:'เอฟเฟกต์',sound:'เสียง'};
+const TABS={scene:'ฉาก',actors:'ตัวละคร',dice:'ลูกเต๋า',fx:'เอฟเฟกต์',sound:'เสียง',kit:'สกิล·ของ'};
 for(const [v,n] of Object.entries(TABS)){const b=btn($('tabs'),n,()=>{document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==v);[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b))});if(v==='scene')b.classList.add('on')}
 
 function renderDesk(){
@@ -87,7 +87,7 @@ function renderDesk(){
   btn(row,k.hidden?'แสดง':'ซ่อน',()=>{k.hidden=!k.hidden;commit()});list.appendChild(row)}
  const k=tok();$('sel').hidden=!k;if(k){$('selName').textContent='สั่ง: '+k.name;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false;
   for(const v in STATS){$('stat-'+v).value=k.stats[v];$('mod-'+v).textContent=signed(modifier(k.stats[v]))}}
- renderRollWho();
+ renderRollWho();renderInventory();
 }
 
 /* แตะ / ลากตัวละครบนเวที */

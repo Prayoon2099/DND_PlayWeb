@@ -4,9 +4,9 @@ let conns=[];
 const status=s=>$('status').textContent=s;
 
 /* ข้อมูลที่ส่งให้ผู้เล่น: ไม่มีตัวที่ซ่อนอยู่และไม่มีบันทึกลับ */
-const publicState=()=>{const base={game:gameId,curtain:S.curtain,amb:S.curtain?'none':S.amb,music:S.curtain?'':S.music,mvol:S.mvol,clip:S.clip,fx:S.fx,snd:S.snd,
+const publicState=()=>{const base={game:gameId,curtain:S.curtain,amb:S.curtain?'none':S.amb,music:S.curtain?'':S.music,mvol:S.mvol,clip:S.clip,fx:S.fx,sheet:publicSheet(),snd:S.snd,
   dice:S.curtain||S.dice.secret?{n:S.dice.n,rolls:[]}:S.dice}; /* ทอยลับไม่ถูกส่งออกไป */
- return S.curtain?{...base,tokens:[],caption:''}:{...base,scene:S.scene,weather:S.weather,caption:S.caption,tokens:S.tokens.filter(k=>!k.hidden).map(({stats,...k})=>k.showHp===false?{...k,hp:0,maxHp:0}:k) /* ผู้เล่นไม่ได้รับค่าสถานะ */}}; /* ซ่อนเลือด = ไม่ส่งตัวเลข */
+ return S.curtain?{...base,tokens:[],caption:''}:{...base,scene:S.scene,weather:S.weather,caption:S.caption,tokens:S.tokens.filter(k=>!k.hidden).map(({stats,skills,items,energy,maxEnergy,...k})=>k.showHp===false?{...k,hp:0,maxHp:0}:k) /* ผู้เล่นไม่ได้รับค่าสถานะ */}}; /* ซ่อนเลือด = ไม่ส่งตัวเลข */
 const saveKey=id=>'dnd-stage-'+id; /* แต่ละเกมบันทึกเวทีแยกกัน */
 function flush(){
  if(gameId)try{localStorage.setItem(saveKey(gameId),JSON.stringify(S))}catch(e){}
@@ -45,6 +45,7 @@ function receive(d){ /* ฝั่งผู้เล่น */
  if(seen&&next.dice.n!==seen.dice){if(next.dice.rolls.length)showDice(next.dice);else clearDice()}
  if(next.curtain)clearDice();
  const newClip=seen&&next.clip.n!==seen.clip;
+ renderSheet(next.curtain?null:next.sheet);
  seen={fx:next.fx.n,snd:next.snd.n,clip:next.clip.n,dice:next.dice.n};S=next;applySound();
  if(S.curtain||!gameId)stopClips();
  else if(newClip){if(S.clip.file)playClip(S.clip.file);else stopClips()}
