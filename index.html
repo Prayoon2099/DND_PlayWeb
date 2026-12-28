@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>โรงละครนักผจญภัย</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Pridi:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+ <header class="top">
+  <h1>โรงละครนักผจญภัย</h1>
+  <span id="status" class="hint" style="margin:0">กำลังเชื่อมต่อ…</span>
+  <button id="soundBtn">เปิดเสียง</button>
+  <button id="copyBtn">คัดลอกลิงก์ผู้เล่น</button>
+  <button id="playerBtn">เปิดจอผู้เล่น</button>
+ </header>
+ <div class="main">
+  <div class="stagewrap">
+   <canvas id="cv" width="1600" height="900" aria-label="เวทีฉาก"></canvas>
+   <p class="hint">แตะตัวละครเพื่อเลือก แล้วแตะพื้นเพื่อสั่งเดิน หรือลากไปวางได้ ตัวที่จางคือผู้เล่นยังไม่เห็น</p>
+  </div>
+  <aside class="desk" id="desk" hidden>
+   <div class="tabs" id="tabs"></div>
+   <section data-tab="scene">
+    <h2>ฉาก</h2><div class="grid" id="scenes"></div>
+    <h2>ม่าน</h2><button id="curtain" style="width:100%"></button>
+    <p class="hint">ปิดม่านก่อน แล้วจัดฉากให้เสร็จ ค่อยเปิดให้ผู้เล่นดู</p>
+    <h2>ข้อความบรรยายบนจอ</h2>
+    <div class="stack"><textarea id="caption" rows="2" maxlength="200" placeholder="เช่น ประตูหินค่อย ๆ เปิดออก…"></textarea>
+    <div class="row"><button id="capShow">แสดง</button><button id="capHide">ซ่อน</button></div></div>
+    <h2>บันทึกลับของผู้คุม</h2><textarea id="notes" rows="4" placeholder="ผู้เล่นไม่เห็นช่องนี้"></textarea>
+   </section>
+   <section data-tab="actors" hidden>
+    <h2>เพิ่มตัวละคร / NPC</h2>
+    <div class="stack"><input type="text" id="newName" maxlength="24" placeholder="ชื่อ (เว้นว่างได้)">
+    <select id="newKind" aria-label="ชนิดตัวละคร"></select>
+    <div class="row"><button id="addShow">เพิ่มและแสดง</button><button id="addHide">เพิ่มแบบซ่อน</button></div></div>
+    <h2>บนเวที</h2><div class="stack" id="list"></div>
+    <div id="sel" hidden>
+     <h2 id="selName"></h2><div class="grid3" id="acts"></div>
+     <div class="row" style="margin-top:8px"><button id="flip">หันกลับ</button><button id="bigger">ใหญ่ขึ้น</button><button id="smaller">เล็กลง</button><button id="del">ลบ</button></div>
+     <div class="stack" style="margin-top:8px"><input type="text" id="say" maxlength="80" placeholder="คำพูด (เว้นว่างแล้วกดพูด = ลบ)"><button id="sayBtn">พูด</button></div>
+    </div>
+   </section>
+   <section data-tab="fx" hidden>
+    <h2>เอฟเฟกต์</h2><div class="grid" id="fx"></div>
+    <h2>สภาพอากาศ</h2><div class="grid" id="weather"></div>
+   </section>
+   <section data-tab="sound" hidden>
+    <h2>เสียงบรรยากาศ</h2><div class="grid" id="amb"></div>
+    <h2>เสียงเอฟเฟกต์</h2><div class="grid3" id="sfx"></div>
+    <h2>ความดังของเครื่องนี้</h2><input type="range" id="vol" min="0" max="1" step="0.05" value="0.7" style="width:100%" aria-label="ความดัง">
+   </section>
+  </aside>
+ </div>
+</div>
+<div class="float" id="float"><button id="pSound">เปิดเสียง</button><button id="pFull">เต็มจอ</button></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
