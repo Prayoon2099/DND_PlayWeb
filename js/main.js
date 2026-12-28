@@ -3,7 +3,7 @@ let idle;
 function wake(){$('float').classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>$('float').classList.add('idle'),3500)}
 addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
 $('soundBtn').onclick=$('pSound').onclick=enableSound;
-$('vol').oninput=()=>{vol=+$('vol').value;if(master)master.gain.value=vol};
+$('vol').oninput=()=>{vol=+$('vol').value;if(master)master.gain.value=vol;syncElementVolume()};
 $('pFull').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?d.requestFullscreen():Promise.reject()).catch(()=>{})};
 $('homeBtn').onclick=()=>{location.hash=''};
 
