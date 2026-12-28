@@ -9,8 +9,10 @@ function randomRoll(sides){ /* 1..sides โอกาสเท่ากันท�
  do crypto.getRandomValues(a);while(a[0]>=limit);
  return a[0]%sides+1;
 }
-function showDice(rolls,secret){
- diceShow={rolls,secret,start:performance.now()/1000};
+/* ผลรวม = ลูกเต๋าทุกลูก + ตัวบวกลบ (บวกครั้งเดียว) */
+const diceTotal=(rolls,bonus)=>rolls.reduce((s,r)=>s+r.v,0)+(bonus||0);
+function showDice({rolls,secret,bonus=0,label=''}){
+ diceShow={rolls,secret,bonus,label,start:performance.now()/1000};
  if(ac){for(let i=0;i<14;i++)noise(.05,{f:1200+Math.random()*2500,gain:.35,at:i*ROLL_TIME/17+Math.random()*.05});tone(180,.2,{gain:.4,to:70,at:ROLL_TIME*.9})}
 }
 function clearDice(){diceShow=null}
@@ -40,11 +42,12 @@ function drawDie(x,y,size,sides,value,angle,done){
 }
 function drawDice(t){
  if(!diceShow)return;
- const e=t-diceShow.start,{rolls,secret}=diceShow;
+ const e=t-diceShow.start,{rolls,secret,bonus,label}=diceShow;
  if(e>ROLL_TIME+SHOW_TIME){diceShow=null;return}
  const done=e>=ROLL_TIME,p=Math.min(1,e/ROLL_TIME),ease=1-Math.pow(1-p,3),gap=230;
  g.save();g.globalAlpha=Math.min(1,(ROLL_TIME+SHOW_TIME-e)*2);
- R(800-rolls.length*gap/2-40,190,rolls.length*gap+80,done?410:300,'rgba(10,8,14,.72)');
+ const wide=Math.max(rolls.length*gap+80,520);
+ R(800-wide/2,120,wide,done?480:370,'rgba(10,8,14,.72)');
  rolls.forEach((r,i)=>{
   const tx=800+(i-(rolls.length-1)/2)*gap,left=1-ease;
   const x=tx+left*(i%2?-1:1)*420, y=340-Math.abs(Math.sin(p*Math.PI*3.5+i))*170*left;
@@ -53,7 +56,9 @@ function drawDice(t){
   g.fillStyle='#f3e6c4';g.textAlign='center';g.font='600 28px "IBM Plex Sans Thai",sans-serif';g.fillText('d'+r.d,tx,462);
  });
  g.textAlign='center';g.fillStyle='#ffd87a';g.font='600 62px "Pridi",serif';
- if(done)g.fillText(rolls.length>1?'รวม '+rolls.reduce((s,r)=>s+r.v,0):'ได้ '+rolls[0].v,800,550);
+ const sum=diceTotal(rolls,0);
+ if(done)g.fillText(bonus?sum+' '+signed(bonus).replace(/^(.)/,'$1 ')+' = '+(sum+bonus):(rolls.length>1?'รวม ':'ได้ ')+sum,800,550);
+ if(label){g.fillStyle='#f3e6c4';g.font='600 30px "IBM Plex Sans Thai",sans-serif';g.fillText(label,800,secret?150:165)}
  if(secret){g.fillStyle='#ffb4a8';g.font='600 26px "IBM Plex Sans Thai",sans-serif';g.fillText('ทอยลับ ผู้เล่นไม่เห็น',800,225)}
  g.restore();
 }

@@ -46,7 +46,7 @@ function addToken(){
  if(S.tokens.length>=MAX_TOKENS){status('ตัวละครเต็ม ('+MAX_TOKENS+' ตัว)');return}
  const kind=$('newKind').value,c=game().characters[kind];if(!c)return;
  const hp=c.hp||10,n=S.tokens.length,id='t'+Date.now().toString(36);
- S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',hp,maxHp:hp,showHp:true});
+ S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',hp,maxHp:hp,showHp:true,stats:statsFor(c)});
  selected=id;$('newName').value='';commit();
 }
 $('add').onclick=addToken;
@@ -59,6 +59,13 @@ $('maxHp').onchange=()=>change(k=>{const full=k.hp===k.maxHp;k.maxHp=toHp($('max
 $('damage').onclick=()=>change(k=>{const n=toHp($('hpStep').value,0,HP_LIMIT);if(!n)return;setHp(k,k.hp-n);k.act='hurt';k.actN=Date.now()});
 $('heal').onclick=()=>change(k=>setHp(k,k.hp+toHp($('hpStep').value,0,HP_LIMIT)));
 $('showHp').onchange=()=>change(k=>k.showHp=$('showHp').checked);
+/* ช่องกรอกค่าสถานะ 6 ช่อง */
+for(const [v,n] of Object.entries(STATS)){
+ const label=document.createElement('label'),name=document.createElement('span'),input=document.createElement('input'),mod=document.createElement('b');
+ name.textContent=n;label.title=STAT_NAMES[v];input.type='number';input.min=1;input.max=30;input.id='stat-'+v;mod.id='mod-'+v;
+ input.onchange=()=>change(k=>k.stats[v]=toStat(input.value));
+ label.append(name,input,mod);$('stats').appendChild(label);
+}
 $('sayBtn').onclick=()=>change(k=>{k.say=$('say').value.trim()});
 $('curtain').onclick=()=>{S.curtain=!S.curtain;commit()};
 $('capShow').onclick=()=>{S.caption=$('caption').value.trim();commit()};
@@ -78,7 +85,9 @@ function renderDesk(){
  for(const k of S.tokens){const row=document.createElement('div');row.className='tok';
   const b=btn(row,k.name+' · '+(charOf(k)?charOf(k).name:'ไม่พบ')+' · HP '+k.hp+'/'+k.maxHp+(k.hidden?' (ซ่อน)':''),()=>{selected=k.id;renderDesk()});b.classList.toggle('on',k.id===selected);
   btn(row,k.hidden?'แสดง':'ซ่อน',()=>{k.hidden=!k.hidden;commit()});list.appendChild(row)}
- const k=tok();$('sel').hidden=!k;if(k){$('selName').textContent='สั่ง: '+k.name;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false}
+ const k=tok();$('sel').hidden=!k;if(k){$('selName').textContent='สั่ง: '+k.name;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false;
+  for(const v in STATS){$('stat-'+v).value=k.stats[v];$('mod-'+v).textContent=signed(modifier(k.stats[v]))}}
+ renderRollWho();
 }
 
 /* แตะ / ลากตัวละครบนเวที */

@@ -48,7 +48,8 @@
      <h2 id="selName"></h2>
      <div class="row hp"><label>เลือด <input type="number" id="hp" min="0" max="9999"></label><label>สูงสุด <input type="number" id="maxHp" min="1" max="9999"></label></div>
      <div class="row hp"><input type="number" id="hpStep" min="0" max="9999" value="5" aria-label="จำนวน"><button id="damage">โดนดาเมจ</button><button id="heal">ฟื้นฟู</button></div>
-     <label class="check"><input type="checkbox" id="showHp"> ผู้เล่นเห็นแถบเลือด</label><div class="grid3" id="acts"></div>
+     <label class="check"><input type="checkbox" id="showHp"> ผู้เล่นเห็นแถบเลือด</label>
+     <h2>ค่าสถานะ (Info)</h2><div class="grid3 stats" id="stats"></div><div class="grid3" id="acts"></div>
      <div class="row" style="margin-top:8px"><button id="flip">หันกลับ</button><button id="bigger">ใหญ่ขึ้น</button><button id="smaller">เล็กลง</button><button id="del">ลบ</button></div>
      <div class="stack" style="margin-top:8px"><input type="text" id="say" maxlength="80" placeholder="คำพูด (เว้นว่างแล้วกดพูด = ลบ)"><button id="sayBtn">พูด</button></div>
     </div>
@@ -56,6 +57,13 @@
    <section data-tab="dice" hidden>
     <h2>เลือกลูกเต๋า (สูงสุด 5 ลูก)</h2><div class="grid3" id="diceTypes"></div>
     <h2>ถาดลูกเต๋า</h2><div class="row" id="tray"></div>
+    <h2>ตัวบวกลบ</h2>
+    <div class="stack">
+     <select id="rollWho" aria-label="ทอยให้ตัวละคร"></select>
+     <select id="rollStat" aria-label="ค่าสถานะที่ใช้"><option value="">ไม่ใช้ค่าสถานะ</option></select>
+     <label class="row">บวก/ลบเพิ่ม <input type="number" id="rollExtra" min="-99" max="99" value="0"></label>
+    </div>
+    <p class="hint" id="bonusInfo"></p>
     <label class="check"><input type="checkbox" id="secretRoll"> ทอยลับ (ผู้เล่นไม่เห็น)</label>
     <button id="roll" style="width:100%">ทอยลูกเต๋า</button>
     <div class="row" style="margin-top:6px"><button id="trayClear">ล้างถาด</button><button id="diceHide">เก็บลูกเต๋าออกจากจอ</button></div>
@@ -89,6 +97,7 @@
 <script src="js/draw.js"></script>
 <script src="js/art.js"></script>
 <script src="js/scenery.js"></script>
+<script src="js/stats.js"></script>
 <script src="js/hp.js"></script>
 <script src="js/dice.js"></script>
 <script src="js/stage.js"></script>
