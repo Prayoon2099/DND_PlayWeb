@@ -1,0 +1,67 @@
+/* แผงควบคุมของผู้คุม และการแตะ/ลากบนเวที (ใช้ร่วมกันทุกเกม) */
+const btn=(parent,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;parent.appendChild(b);return b};
+const picks=[];
+const game=()=>GAMES[gameId];
+const charOf=k=>game().characters[k.kind];
+function commit(){renderDesk();setAmb(S.amb);flush()}
+function choices(id,map,key){for(const [v,n] of Object.entries(map)){const b=btn($(id),n,()=>{S[key]=v;commit()});picks.push([b,key,v])}}
+const tok=()=>S.tokens.find(k=>k.id===selected);
+const change=fn=>{const k=tok();if(k){fn(k);commit()}};
+
+/* ปุ่มที่เหมือนกันทุกเกม: สร้างครั้งเดียว */
+choices('weather',WEATHER,'weather');choices('amb',AMB,'amb');
+for(const [v,n] of Object.entries(FX))btn($('fx'),n,()=>{S.fx={n:Date.now(),type:v};burst(v);commit()});
+for(const [v,n] of Object.entries(SFX))btn($('sfx'),n,()=>{if(!ac)enableSound();S.snd={n:Date.now(),type:v};playSfx(v);commit()});
+for(const [v,n] of Object.entries(ACTS))btn($('acts'),n,()=>change(k=>{if(v==='down')k.down=true;else if(v==='up')k.down=false;else{k.act=v;k.actN=Date.now()}}));
+
+/* ปุ่มฉากและรายชื่อตัวละคร: สร้างใหม่ทุกครั้งที่เปลี่ยนเกม */
+function buildGameControls(){
+ for(let i=picks.length-1;i>=0;i--)if(picks[i][1]==='scene')picks.splice(i,1);
+ $('scenes').textContent='';$('newKind').textContent='';
+ choices('scenes',Object.fromEntries(Object.entries(game().scenes).map(([k,v])=>[k,v.name])),'scene');
+ for(const [v,c] of Object.entries(game().characters))$('newKind').add(new Option(c.name,v));
+}
+
+/* ตัวละครใหม่เริ่มแบบซ่อนเสมอ ผู้คุมต้องกด "แสดง" ผู้เล่นจึงเห็น */
+function addToken(){
+ if(S.tokens.length>=MAX_TOKENS){status('ตัวละครเต็ม ('+MAX_TOKENS+' ตัว)');return}
+ const kind=$('newKind').value,c=game().characters[kind];if(!c)return;
+ const n=S.tokens.length,id='t'+Date.now().toString(36);
+ S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:''});
+ selected=id;$('newName').value='';commit();
+}
+$('add').onclick=addToken;
+$('flip').onclick=()=>change(k=>k.face*=-1);
+$('bigger').onclick=()=>change(k=>k.size=Math.min(2,k.size*1.15));
+$('smaller').onclick=()=>change(k=>k.size=Math.max(.5,k.size/1.15));
+$('del').onclick=()=>{S.tokens=S.tokens.filter(k=>k.id!==selected);selected=null;commit()};
+$('sayBtn').onclick=()=>change(k=>{k.say=$('say').value.trim()});
+$('curtain').onclick=()=>{S.curtain=!S.curtain;commit()};
+$('capShow').onclick=()=>{S.caption=$('caption').value.trim();commit()};
+$('capHide').onclick=()=>{S.caption='';commit()};
+$('notes').onchange=()=>{S.notes=$('notes').value.slice(0,4000);commit()};
+
+const TABS={scene:'ฉาก',actors:'ตัวละคร',fx:'เอฟเฟกต์',sound:'เสียง'};
+for(const [v,n] of Object.entries(TABS)){const b=btn($('tabs'),n,()=>{document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==v);[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b))});if(v==='scene')b.classList.add('on')}
+
+function renderDesk(){
+ picks.forEach(([b,key,v])=>b.classList.toggle('on',S[key]===v));
+ $('curtain').textContent=S.curtain?'เปิดม่านให้ผู้เล่นดู':'ปิดม่าน';$('curtain').classList.toggle('on',S.curtain);
+ const list=$('list');list.textContent='';
+ if(!S.tokens.length)list.textContent='ยังไม่มีตัวละคร เพิ่มได้จากด้านบน';
+ for(const k of S.tokens){const row=document.createElement('div');row.className='tok';
+  const b=btn(row,k.name+' · '+(charOf(k)?charOf(k).name:'ไม่พบ')+(k.hidden?' (ซ่อน)':''),()=>{selected=k.id;renderDesk()});b.classList.toggle('on',k.id===selected);
+  btn(row,k.hidden?'แสดง':'ซ่อน',()=>{k.hidden=!k.hidden;commit()});list.appendChild(row)}
+ const k=tok();$('sel').hidden=!k;if(k)$('selName').textContent='สั่ง: '+k.name;
+}
+
+/* แตะ / ลากตัวละครบนเวที */
+let drag=null;
+const cvPos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1600,y:(e.clientY-r.top)/r.height*900}};
+const clamp=p=>({x:Math.max(40,Math.min(1560,p.x)),y:Math.max(560,Math.min(850,p.y))});
+cv.onpointerdown=e=>{if(role!=='dm'||!gameId)return;const p=cvPos(e);
+ const hit=[...S.tokens].sort((a,b)=>b.y-a.y).find(k=>Math.abs(p.x-k.x)<70*k.size&&p.y<k.y+30&&p.y>k.y-heightOf(charOf(k))*.85*k.size);
+ if(hit){selected=hit.id;drag={id:hit.id,sx:p.x,sy:p.y,dx:p.x-hit.x,dy:p.y-hit.y,moved:false};cv.setPointerCapture(e.pointerId);renderDesk()}
+ else if(tok())change(k=>Object.assign(k,clamp(p),{face:p.x<k.x?-1:1}))};
+cv.onpointermove=e=>{if(!drag)return;const p=cvPos(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<14)return;drag.moved=true;const k=tok();if(k){Object.assign(k,clamp({x:p.x-drag.dx,y:p.y-drag.dy}));const a=anim.get(k.id);if(a){a.x=k.x;a.y=k.y}}};
+cv.onpointerup=cv.onpointercancel=()=>{if(drag&&drag.moved)commit();drag=null};

@@ -10,13 +10,18 @@
 <body>
 <div id="app">
  <header class="top">
-  <h1>โรงละครนักผจญภัย</h1>
+  <button id="homeBtn" hidden>← เลือกเกม</button>
+  <h1 id="title">โรงละครนักผจญภัย</h1>
   <span id="status" class="hint" style="margin:0">กำลังเชื่อมต่อ…</span>
   <button id="soundBtn">เปิดเสียง</button>
   <button id="copyBtn">คัดลอกลิงก์ผู้เล่น</button>
   <button id="playerBtn">เปิดจอผู้เล่น</button>
  </header>
- <div class="main">
+ <section id="home">
+  <h2>เลือกเกม</h2>
+  <div class="games" id="games"></div>
+ </section>
+ <div class="main" id="play" hidden>
   <div class="stagewrap">
    <canvas id="cv" width="1600" height="900" aria-label="เวทีฉาก"></canvas>
    <p class="hint">แตะตัวละครเพื่อเลือก แล้วแตะพื้นเพื่อสั่งเดิน หรือลากไปวางได้ ตัวที่จางคือผู้เล่นยังไม่เห็น</p>
@@ -36,7 +41,8 @@
     <h2>เพิ่มตัวละคร / NPC</h2>
     <div class="stack"><input type="text" id="newName" maxlength="24" placeholder="ชื่อ (เว้นว่างได้)">
     <select id="newKind" aria-label="ชนิดตัวละคร"></select>
-    <div class="row"><button id="addShow">เพิ่มและแสดง</button><button id="addHide">เพิ่มแบบซ่อน</button></div></div>
+    <button id="add">เพิ่มตัวละคร</button></div>
+    <p class="hint">ตัวละครใหม่จะซ่อนอยู่ จัดตำแหน่งให้เรียบร้อยแล้วกด "แสดง" ให้ผู้เล่นเห็น</p>
     <h2>บนเวที</h2><div class="stack" id="list"></div>
     <div id="sel" hidden>
      <h2 id="selName"></h2><div class="grid3" id="acts"></div>
@@ -58,6 +64,18 @@
 </div>
 <div class="float" id="float"><button id="pSound">เปิดเสียง</button><button id="pFull">เต็มจอ</button></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="app.js"></script>
+<!-- รายชื่อเกม -->
+<script src="games/list.js"></script>
+<!-- ระบบกลาง (ลำดับสำคัญ) -->
+<script src="js/config.js"></script>
+<script src="js/loader.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/network.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

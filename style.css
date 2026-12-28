@@ -36,3 +36,12 @@ body.player canvas{border-radius:0;max-height:100vh;object-fit:contain}
 .float{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:12px;display:none;gap:6px;z-index:5;transition:opacity .5s}
 body.player .float{display:flex}.float.idle{opacity:0}
 .float:focus-within{opacity:1}
+
+/* หน้าเลือกเกม */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;border-radius:10px}
+.card canvas{margin-bottom:6px}
+.card strong{font:600 17px var(--head);color:var(--gold)}
+.card span,.card small{color:var(--dim)}
+.card:disabled{cursor:default;opacity:.7}
+body.player #home{display:none}

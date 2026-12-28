@@ -1,0 +1,45 @@
+/* เชื่อมจอผู้คุมกับผู้เล่น (PeerJS: ผู้คุมเป็นเจ้าของห้อง ผู้เล่นเชื่อมเข้ามา) */
+const PREFIX='dndstage-';
+let conns=[];
+const status=s=>$('status').textContent=s;
+
+/* ข้อมูลที่ส่งให้ผู้เล่น: ไม่มีตัวที่ซ่อนอยู่และไม่มีบันทึกลับ */
+const publicState=()=>{const base={game:gameId,curtain:S.curtain,amb:S.curtain?'none':S.amb,fx:S.fx,snd:S.snd};
+ return S.curtain?{...base,tokens:[],caption:''}:{...base,scene:S.scene,weather:S.weather,caption:S.caption,tokens:S.tokens.filter(k=>!k.hidden)}};
+const saveKey=id=>'dnd-stage-'+id; /* แต่ละเกมบันทึกเวทีแยกกัน */
+function flush(){
+ if(gameId)try{localStorage.setItem(saveKey(gameId),JSON.stringify(S))}catch(e){}
+ const d=publicState();conns.forEach(c=>{if(c.open)c.send(d)});
+}
+const newPeer=id=>new Peer(id,window.PEER_OPTIONS||{});
+function hostRoom(code){
+ const peer=newPeer(PREFIX+code);
+ const count=()=>status('ห้อง '+code+' · ผู้เล่นเชื่อมต่อ '+conns.length+' จอ');
+ peer.on('open',count);
+ peer.on('connection',c=>{
+  c.on('open',()=>{conns.push(c);c.send(publicState());count()});
+  c.on('close',()=>{conns=conns.filter(x=>x!==c);count()});
+ });
+ peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)peer.reconnect()},3000));
+ peer.on('error',e=>status(e.type==='unavailable-id'?'ห้องนี้เปิดอยู่ในแท็บอื่น ปิดแท็บนั้นแล้วรีเฟรช':'เชื่อมต่อมีปัญหา ('+e.type+')'));
+}
+function joinRoom(code){
+ let peer,timer;
+ const retry=()=>{clearTimeout(timer);timer=setTimeout(connect,3000)};
+ function connect(){
+  if(peer)peer.destroy();
+  const p=peer=newPeer();
+  p.on('open',()=>{const c=p.connect(PREFIX+code,{reliable:true});
+   c.on('data',receive);
+   c.on('close',()=>{if(p===peer)retry()});
+  });
+  p.on('error',()=>{if(p===peer)retry()});
+ }
+ S.curtain=true;connect();
+}
+function receive(d){ /* ฝั่งผู้เล่น */
+ const next={...blank(),...d};
+ if(next.game!==gameId){gameId=next.game;seen=null;anim.clear();parts=[]} /* เปลี่ยนเกม: ไม่เล่นเอฟเฟกต์เก่าซ้ำ */
+ if(seen){if(next.fx.n!==seen.fx&&!next.curtain)burst(next.fx.type);if(next.snd.n!==seen.snd&&!next.curtain)playSfx(next.snd.type)}
+ seen={fx:next.fx.n,snd:next.snd.n};S=next;setAmb(S.amb);
+}
