@@ -10,11 +10,12 @@ $('homeBtn').onclick=()=>{location.hash=''};
 function loadStage(id){
  let saved=null;
  try{saved=JSON.parse(localStorage.getItem(saveKey(id))||(id==='GAME_Fantasy'?localStorage.getItem('dnd-stage'):null))}catch(e){}
- const s={...blank(),...saved,music:''},scenes=GAMES[id].scenes; /* เปิดเกมใหม่ยังไม่เล่นเพลง */
+ const s={...blank(),...saved,music:'',dice:blank().dice},scenes=GAMES[id].scenes; /* เปิดเกมใหม่ยังไม่เล่นเพลง */
  if(!scenes[s.scene])s.scene=Object.keys(scenes)[0];
+ for(const k of s.tokens)if(k.maxHp===undefined){const c=GAMES[id].characters[k.kind];k.maxHp=k.hp=(c&&c.hp)||10;k.showHp=true} /* เวทีที่บันทึกไว้ก่อนมีระบบเลือด */
  return s;
 }
-function resetStage(){selected=null;anim.clear();parts=[];shake=flash=0}
+function resetStage(){selected=null;anim.clear();parts=[];shake=flash=0;clearDice();$('diceResult').textContent=''}
 
 function openGame(id){
  gameId=id;S=loadStage(id);resetStage();

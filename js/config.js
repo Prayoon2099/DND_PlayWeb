@@ -10,5 +10,5 @@ const MAX_TOKENS=30;
 
 /* สถานะปัจจุบันของเวที */
 let gameId=null, S=null, role=null, selected=null, seen=null;
-const blank=()=>({scene:'',weather:'none',amb:'none',curtain:false,caption:'',tokens:[],fx:{n:0,type:''},snd:{n:0,type:''},notes:'',music:'',mvol:.8,clip:{n:0,file:''}});
+const blank=()=>({scene:'',weather:'none',amb:'none',curtain:false,caption:'',tokens:[],fx:{n:0,type:''},snd:{n:0,type:''},notes:'',music:'',mvol:.8,clip:{n:0,file:''},dice:{n:0,rolls:[],secret:false}});
 S=blank();

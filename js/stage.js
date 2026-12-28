@@ -33,7 +33,7 @@ function frame(now){
    if(k.down){g.rotate(-dir*Math.PI/2);g.translate(0,20)}
    g.scale(dir*s,s);paintCharacter(G.id,c,k.down?0:t+rnd(k.x),a.walk&&!k.down,live);g.restore();
    const top=a.y-(k.down?70:heightOf(c)+30)*s;
-   g.font='600 24px "IBM Plex Sans Thai",sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#000b';g.globalAlpha=k.hidden?.5:1;g.strokeText(k.name,a.x,a.y+38);g.fillStyle='#fff';g.fillText(k.name,a.x,a.y+38);g.globalAlpha=1;
+   g.font='600 24px "IBM Plex Sans Thai",sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#000b';g.globalAlpha=k.hidden?.5:1;g.strokeText(k.name,a.x,a.y+38);g.fillStyle='#fff';g.fillText(k.name,a.x,a.y+38);drawHp(k,a.x,a.y+46);g.globalAlpha=1;
    if(k.say&&!k.hidden)bubble(a.x,top,k.say);
   }
   if(S.weather==='rain')for(let i=0;i<260;i++){const x=(rnd(i)*1800-t*180)%1800,y=(rnd(i+7)*900+t*1100)%900;L((x+1800)%1800,y,(x+1800)%1800-7,y+28,'#bcd8ff88',2)}
@@ -46,5 +46,6 @@ function frame(now){
   g.restore();
   if(dm&&S.curtain){R(0,0,1600,70,'rgba(120,30,30,.85)');g.fillStyle='#fff';g.font='600 30px "IBM Plex Sans Thai",sans-serif';g.textAlign='center';g.fillText('ม่านปิดอยู่ ผู้เล่นยังมองไม่เห็นฉากนี้',800,46)}
  }else{g.textAlign='center';g.fillStyle='#8d86a6';g.font='500 46px "Pridi",serif';g.fillText(!role?'กำลังโหลด…':!gameId?'รอผู้คุมเลือกเกม…':'รอผู้คุมเปิดม่าน…',800,460)}
+ if(G&&(dm||!S.curtain))drawDice(t);
  requestAnimationFrame(frame);
 }

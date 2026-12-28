@@ -22,7 +22,8 @@ h2{font:500 15px var(--head);margin:14px 0 8px}
 canvas{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;touch-action:none}
 .hint{color:var(--dim);font-size:13px;margin:8px 0 0}
 .desk{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.tabs button{padding:7px 2px;min-width:0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -41,6 +42,11 @@ summary{cursor:pointer;padding:4px 0;font-weight:600}
 details .grid{margin:4px 0 6px}
 details button{min-width:0;overflow-wrap:anywhere}
 a{color:var(--gold)}
+
+.hp{margin-top:8px}.hp label{display:flex;align-items:center;gap:6px;flex:1}
+input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 6px;width:76px}
+.check{display:flex;align-items:center;gap:6px;margin:8px 0}
+button:disabled{opacity:.45;cursor:default}
 
 /* หน้าเลือกเกม */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}

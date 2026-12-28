@@ -4,8 +4,9 @@ let conns=[];
 const status=s=>$('status').textContent=s;
 
 /* ข้อมูลที่ส่งให้ผู้เล่น: ไม่มีตัวที่ซ่อนอยู่และไม่มีบันทึกลับ */
-const publicState=()=>{const base={game:gameId,curtain:S.curtain,amb:S.curtain?'none':S.amb,music:S.curtain?'':S.music,mvol:S.mvol,clip:S.clip,fx:S.fx,snd:S.snd};
- return S.curtain?{...base,tokens:[],caption:''}:{...base,scene:S.scene,weather:S.weather,caption:S.caption,tokens:S.tokens.filter(k=>!k.hidden)}};
+const publicState=()=>{const base={game:gameId,curtain:S.curtain,amb:S.curtain?'none':S.amb,music:S.curtain?'':S.music,mvol:S.mvol,clip:S.clip,fx:S.fx,snd:S.snd,
+  dice:{n:S.dice.n,rolls:S.curtain||S.dice.secret?[]:S.dice.rolls}}; /* ทอยลับไม่ถูกส่งออกไป */
+ return S.curtain?{...base,tokens:[],caption:''}:{...base,scene:S.scene,weather:S.weather,caption:S.caption,tokens:S.tokens.filter(k=>!k.hidden).map(k=>k.showHp===false?{...k,hp:0,maxHp:0}:k)}}; /* ซ่อนเลือด = ไม่ส่งตัวเลข */
 const saveKey=id=>'dnd-stage-'+id; /* แต่ละเกมบันทึกเวทีแยกกัน */
 function flush(){
  if(gameId)try{localStorage.setItem(saveKey(gameId),JSON.stringify(S))}catch(e){}
@@ -39,10 +40,12 @@ function joinRoom(code){
 }
 function receive(d){ /* ฝั่งผู้เล่น */
  const next={...blank(),...d};
- if(next.game!==gameId){gameId=next.game;seen=null;anim.clear();parts=[]} /* เปลี่ยนเกม: ไม่เล่นเอฟเฟกต์เก่าซ้ำ */
+ if(next.game!==gameId){gameId=next.game;seen=null;anim.clear();parts=[];clearDice()} /* เปลี่ยนเกม: ไม่เล่นเอฟเฟกต์เก่าซ้ำ */
  if(seen){if(next.fx.n!==seen.fx&&!next.curtain)burst(next.fx.type);if(next.snd.n!==seen.snd&&!next.curtain)playSfx(next.snd.type)}
+ if(seen&&next.dice.n!==seen.dice){if(next.dice.rolls.length)showDice(next.dice.rolls);else clearDice()}
+ if(next.curtain)clearDice();
  const newClip=seen&&next.clip.n!==seen.clip;
- seen={fx:next.fx.n,snd:next.snd.n,clip:next.clip.n};S=next;applySound();
+ seen={fx:next.fx.n,snd:next.snd.n,clip:next.clip.n,dice:next.dice.n};S=next;applySound();
  if(S.curtain||!gameId)stopClips();
  else if(newClip){if(S.clip.file)playClip(S.clip.file);else stopClips()}
 }
