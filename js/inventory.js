@@ -65,6 +65,7 @@ function renderInventory(){
   listEntries('skills',$('skillList'),k);listEntries('items',$('itemList'),k);
   for(const view of ['skills','bag'])$(view==='skills'?'showSkills':'showBag').classList.toggle('on',!!S.sheet&&S.sheet.id===k.id&&S.sheet.view===view);
  }
+ $('hideSheet').disabled=!S.sheet;
  const data=sheetData(),shown=data&&S.tokens.find(t=>t.id===S.sheet.id);
  renderSheet(data,!data?'':S.curtain?'ม่านปิดอยู่ ผู้เล่นยังไม่เห็น':shown.hidden?'ตัวละครยังซ่อนอยู่ ผู้เล่นยังไม่เห็น':'');
 }
@@ -81,4 +82,4 @@ $('itemSave').onclick=()=>saveEntry('items');
 function toggleSheet(view){const k=tok();if(!k)return;const same=S.sheet&&S.sheet.id===k.id&&S.sheet.view===view;S.sheet=same?null:{id:k.id,view};commit()}
 $('showSkills').onclick=()=>toggleSheet('skills');
 $('showBag').onclick=()=>toggleSheet('bag');
-$('sheetClose').onclick=()=>{S.sheet=null;commit()};
+$('sheetClose').onclick=$('hideSheet').onclick=()=>{S.sheet=null;commit()};

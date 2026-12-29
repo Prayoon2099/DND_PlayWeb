@@ -16,8 +16,8 @@ function frame(now){
  if(G&&(dm||!S.curtain)){
   g.save();if(shake>0){g.translate((Math.random()-.5)*shake*30,(Math.random()-.5)*shake*30);shake-=dt}
   paintScene(G.id,G.scenes[S.scene],t);
-  const vis=S.tokens.filter(k=>dm||!k.hidden);
-  for(const id of [...anim.keys()])if(!S.tokens.some(k=>k.id===id))anim.delete(id);
+  const vis=S.tokens.filter(k=>here(k)&&(dm||!k.hidden));
+  for(const id of [...anim.keys()])if(!vis.some(k=>k.id===id))anim.delete(id); /* ย้ายฉากแล้วกลับมา: ไม่เดินจากจุดเก่า */
   for(const k of vis){let a=anim.get(k.id);if(!a){a={x:k.x,y:k.y,actN:k.actN,t0:-9};anim.set(k.id,a)}
    const dx=k.x-a.x,dy=k.y-a.y,d=Math.hypot(dx,dy),step=Math.min(d,420*dt);a.walk=d>2;if(d>0){a.x+=dx/d*step;a.y+=dy/d*step}
    if(k.actN!==a.actN){a.actN=k.actN;a.t0=t}}

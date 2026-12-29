@@ -15,6 +15,7 @@ function loadStage(id){
  for(const k of s.tokens)if(k.maxHp===undefined){const c=GAMES[id].characters[k.kind];k.maxHp=k.hp=(c&&c.hp)||10;k.showHp=true} /* เวทีที่บันทึกไว้ก่อนมีระบบเลือด */
  for(const k of s.tokens)if(!k.stats)k.stats=statsFor(GAMES[id].characters[k.kind]);
  for(const k of s.tokens)if(!k.skills)Object.assign(k,kitFor(GAMES[id].characters[k.kind]));
+ for(const k of s.tokens)if(!scenes[k.scene])k.scene=s.scene; /* เวทีเก่า หรือฉากถูกลบ */
  return s;
 }
 function resetStage(){selected=null;anim.clear();parts=[];shake=flash=0;clearDice();$('diceResult').textContent=''}

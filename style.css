@@ -69,6 +69,8 @@ body.player #sheetClose{display:none}
 .form input[type=number]{margin-left:auto}
 #kitWho:has(option:nth-child(2))+.hint{display:none}
 
+.move select{flex:1;width:auto}
+
 /* หน้าเลือกเกม */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;border-radius:10px}

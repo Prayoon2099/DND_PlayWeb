@@ -6,9 +6,11 @@ const FX={fire:'ระเบิดไฟ',bolt:'ฟ้าผ่า',magic:'แ�
 const WEATHER={none:'ปกติ',rain:'ฝน',snow:'หิมะ',fog:'หมอก'};
 const AMB={none:'เงียบ',forest:'ป่า',rain:'ฝนตก',fire:'กองไฟ',dungeon:'คุกมืด',tavern:'ดนตรีโรงเตี๊ยม',battle:'กลองศึก',sea:'คลื่นทะเล'};
 const SFX={sword:'ดาบ',hit:'กระแทก',door:'ประตู',roar:'คำราม',magic:'เวท',thunder:'ฟ้าร้อง',coin:'เหรียญ',bell:'ระฆัง',boom:'ระเบิด'};
-const MAX_TOKENS=30;
+const MAX_TOKENS=60; /* รวมทุกฉาก */
 
 /* สถานะปัจจุบันของเวที */
 let gameId=null, S=null, role=null, selected=null, seen=null;
 const blank=()=>({scene:'',weather:'none',amb:'none',curtain:false,caption:'',tokens:[],fx:{n:0,type:''},snd:{n:0,type:''},notes:'',music:'',mvol:.8,clip:{n:0,file:''},dice:{n:0,rolls:[],secret:false,bonus:0,label:''},sheet:null});
 S=blank();
+/* ตัวละครแต่ละตัวอยู่ฉากของตัวเอง จะเห็นก็ต่อเมื่อเปิดฉากนั้น */
+const here=k=>k.scene===S.scene;
