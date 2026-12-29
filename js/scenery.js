@@ -1,10 +1,30 @@
 /* วาดฉากและตัวละครจากข้อมูลของเกม (รองรับทั้งไฟล์รูป และภาพจากโค้ด) */
+/* ฉากวิดีโอ: เล่นวนแบบไม่มีเสียง  ระหว่างโหลดหรือเล่นไม่ได้จะใช้ image แทน */
+const VIDEOS={};
+function video(id,path){
+ const url='games/'+encodeURIComponent(id)+'/'+path;
+ let v=VIDEOS[url];
+ if(!v){v=VIDEOS[url]=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.src=url}
+ v.lastUsed=performance.now();
+ if(v.paused&&!v.error)v.play().catch(()=>{});
+ return v;
+}
+/* หยุดวิดีโอของฉากที่ไม่ได้แสดงแล้ว */
+setInterval(()=>{for(const v of Object.values(VIDEOS))if(!v.paused&&performance.now()-v.lastUsed>1500)v.pause()},1000);
+
+function paintCover(source,w0,h0){ /* ขยายให้เต็มจอ 1600x900 โดยไม่เสียสัดส่วน */
+ const k=Math.max(1600/w0,900/h0),w=w0*k,h=h0*k;
+ g.drawImage(source,(1600-w)/2,(900-h)/2,w,h);
+}
 function paintScene(id,sc,t){
+ if(sc&&sc.video){
+  const v=video(id,sc.video);
+  if(v.readyState>=2){paintCover(v,v.videoWidth,v.videoHeight);return}
+  if(!sc.image){R(0,0,1600,900,'#24232e');if(v.error)missingLabel(800,450,'เล่นวิดีโอไม่ได้ '+sc.video);return}
+ }
  if(sc&&sc.image){
   const im=image(id,sc.image);
-  if(loaded(im)){ /* ขยายรูปให้เต็มจอ 1600x900 โดยไม่เสียสัดส่วน */
-   const k=Math.max(1600/im.naturalWidth,900/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
-   g.drawImage(im,(1600-w)/2,(900-h)/2,w,h);return}
+  if(loaded(im)){paintCover(im,im.naturalWidth,im.naturalHeight);return}
   R(0,0,1600,900,'#24232e');
   if(im.failed)missingLabel(800,450,'ไม่พบรูป '+sc.image);
   return;

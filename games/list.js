@@ -3,4 +3,6 @@
 window.GAME_LIST=[
  'GAME_Fantasy',
  'GAME_Space',
+ 'GAME_Heart',
+ 'GAME_Scales',
 ];

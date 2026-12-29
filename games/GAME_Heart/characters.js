@@ -1,0 +1,20 @@
+/* ตัวละครของเกมนี้  ...HEROES = ตัวละครผู้เล่น 10 แบบจาก games/heroes/heroes.js
+   รูปแบบ: รหัส:{name, image, group, height, hp, stats, energy, cells, color, skills, items}
+   รูป: พื้นโปร่ง หันขวา เท้าชิดขอบล่าง  (สกิลที่ cost 0 = ท่าปกติ ใช้ได้ไม่จำกัด)
+   สถิติมอนสเตอร์อ้างอิง D&D SRD 5.1 (CC BY 4.0) */
+gameCharacters({
+ ...HEROES,
+ lin:{"name": "ลิน (ไกด์)", "image": "assets/characters/lin.svg", "group": "NPC", "height": 215, "hp": 16, "stats": {"str": 9, "dex": 14, "con": 11, "int": 12, "wis": 13, "cha": 15}, "energy": 0, "color": "#e8a04a", "skills": [], "items": [{"name": "ห่อเสบียง", "desc": "", "qty": 1}, {"name": "มีดทำครัว", "desc": "", "qty": 1}]},
+ king:{"name": "ราชาออเดรียนที่สาม", "image": "assets/characters/king.svg", "group": "NPC", "height": 230, "hp": 27, "stats": {"str": 11, "dex": 12, "con": 11, "int": 13, "wis": 14, "cha": 16}, "energy": 0, "color": "#6a2f7a", "skills": [], "items": [{"name": "ใบประกาศ", "desc": "", "qty": 1}]},
+ kael:{"name": "เซอร์คาเอล", "image": "assets/characters/kael.svg", "group": "NPC", "height": 235, "hp": 52, "stats": {"str": 16, "dex": 11, "con": 14, "int": 11, "wis": 11, "cha": 15}, "energy": 0, "color": "#6b7280", "skills": [{"name": "ดาบใหญ่", "desc": "โจมตี +5 สองครั้ง ดาเมจ 2d6+3 · AC 18", "cost": 0}], "items": []},
+ shadow:{"name": "เงาไร้หน้า", "image": "assets/characters/shadow.svg", "group": "มอนสเตอร์", "height": 230, "hp": 16, "stats": {"str": 6, "dex": 14, "con": 13, "int": 6, "wis": 10, "cha": 8}, "energy": 0, "color": "#a82f2f", "skills": [{"name": "ดูดพลัง", "desc": "โจมตี +4 ดาเมจ 2d6+2 และ STR ลด 1d4 · AC 12", "cost": 0}], "items": []},
+ guard:{"name": "ทหารหลวง", "image": "assets/characters/guard.svg", "group": "NPC", "height": 225, "hp": 11, "stats": {"str": 13, "dex": 12, "con": 12, "int": 10, "wis": 11, "cha": 10}, "energy": 0, "color": "#6b7280", "skills": [{"name": "หอก", "desc": "โจมตี +3 ดาเมจ 1d6+1 · AC 16", "cost": 0}], "items": []},
+ hunter:{"name": "นักล่ารางวัล", "image": "assets/characters/hunter.svg", "group": "NPC", "height": 220, "hp": 11, "stats": {"str": 11, "dex": 12, "con": 12, "int": 10, "wis": 10, "cha": 10}, "energy": 0, "color": "#6b7280", "skills": [{"name": "ดาบโค้ง", "desc": "โจมตี +3 ดาเมจ 1d6+1 · AC 12", "cost": 0}], "items": []},
+ mother:{"name": "แม่บุญธรรมของลิน", "image": "assets/characters/mother.svg", "group": "NPC", "height": 220, "hp": 4, "stats": {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}, "energy": 0, "color": "#6b7280", "skills": [], "items": []},
+ villager:{"name": "ชาวบ้าน", "image": "assets/characters/villager.svg", "group": "NPC", "height": 220, "hp": 4, "stats": {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}, "energy": 0, "color": "#6b7280", "skills": [], "items": []},
+ innkeeper:{"name": "เจ้าของโรงเตี๊ยม", "image": "assets/characters/innkeeper.svg", "group": "NPC", "height": 220, "hp": 9, "stats": {"str": 12, "dex": 10, "con": 12, "int": 10, "wis": 11, "cha": 13}, "energy": 0, "color": "#6b7280", "skills": [], "items": []},
+ lantern:{"name": "โคมอรุณ", "image": "assets/characters/lantern.svg", "group": "สิ่งของ", "height": 260, "hp": 50, "stats": {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}, "energy": 0, "color": "#d8a13c", "skills": [], "items": []},
+ mirror:{"name": "กระจกสัจจะ", "image": "assets/characters/mirror.svg", "group": "สิ่งของ", "height": 240, "hp": 20, "stats": {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}, "energy": 0, "color": "#4a8ab0", "skills": [], "items": []},
+ statue:{"name": "รูปสลักเทพีอรุณ", "image": "assets/characters/statue.svg", "group": "สิ่งของ", "height": 330, "hp": 80, "stats": {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}, "energy": 0, "cells": 2, "color": "#6b7280", "skills": [], "items": []},
+ bell:{"name": "ระฆังเรียกฝน", "image": "assets/characters/bell.svg", "group": "สิ่งของ", "height": 270, "hp": 40, "stats": {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}, "energy": 0, "cells": 2, "color": "#8a6a2a", "skills": [], "items": []},
+});

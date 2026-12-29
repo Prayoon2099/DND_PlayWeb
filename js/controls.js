@@ -19,7 +19,12 @@ function buildGameControls(){
  for(let i=picks.length-1;i>=0;i--)if(picks[i][1]==='scene')picks.splice(i,1);
  $('scenes').textContent='';$('newKind').textContent='';
  choices('scenes',Object.fromEntries(Object.entries(game().scenes).map(([k,v])=>[k,v.name])),'scene');
- for(const [v,c] of Object.entries(game().characters))$('newKind').add(new Option(c.name,v));
+ const groups={}; /* จัดหมวดตาม group ในไฟล์ characters.js */
+ for(const [v,c] of Object.entries(game().characters)){
+  let box=$('newKind');
+  if(c.group){if(!groups[c.group]){groups[c.group]=document.createElement('optgroup');groups[c.group].label=c.group;box.appendChild(groups[c.group])}box=groups[c.group]}
+  box.appendChild(new Option(c.name,v));
+ }
  $('tokenScene').textContent='';
  for(const [v,sc] of Object.entries(game().scenes))$('tokenScene').add(new Option(sc.name,v));
  buildSoundFolders();
@@ -48,7 +53,7 @@ function addToken(){
  if(S.tokens.length>=MAX_TOKENS){status('ตัวละครเต็ม ('+MAX_TOKENS+' ตัว)');return}
  const kind=$('newKind').value,c=game().characters[kind];if(!c)return;
  const hp=c.hp||10,n=S.tokens.length,id='t'+Date.now().toString(36);
- S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',scene:S.scene,cells:c.cells||1,color:TOKEN_COLORS[n%TOKEN_COLORS.length],...kitFor(c),hp,maxHp:hp,showHp:true,stats:statsFor(c)});
+ S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',scene:S.scene,cells:c.cells||1,color:c.color||TOKEN_COLORS[n%TOKEN_COLORS.length],...kitFor(c),hp,maxHp:hp,showHp:true,stats:statsFor(c)});
  selected=id;$('newName').value='';commit();
 }
 $('add').onclick=addToken;
@@ -71,6 +76,7 @@ for(const [v,n] of Object.entries(STATS)){
 $('tokenScene').onchange=()=>change(k=>k.scene=$('tokenScene').value);
 $('sayBtn').onclick=()=>change(k=>{k.say=$('say').value.trim()});
 $('curtain').onclick=()=>{S.curtain=!S.curtain;commit()};
+$('sceneSay').onclick=()=>{const sc=game().scenes[S.scene];$('caption').value=sc.say||''};
 $('capShow').onclick=()=>{S.caption=$('caption').value.trim();commit()};
 $('capHide').onclick=()=>{S.caption='';commit()};
 $('notes').onchange=()=>{S.notes=$('notes').value.slice(0,4000);commit()};
@@ -94,6 +100,7 @@ function renderDesk(){
  $('awayBox').hidden=!away.children.length;
  const k=tok();$('sel').hidden=!k;if(k){$('selName').textContent='สั่ง: '+k.name;$('tokenScene').value=k.scene;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false;
   for(const v in STATS){$('stat-'+v).value=k.stats[v];$('mod-'+v).textContent=signed(modifier(k.stats[v]))}}
+ $('sceneSay').hidden=!game().scenes[S.scene].say;
  renderRollWho();renderInventory();renderGridControls();
 }
 

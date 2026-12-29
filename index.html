@@ -41,7 +41,7 @@
     <h2>ม่าน</h2><button id="curtain" style="width:100%"></button>
     <p class="hint">ปิดม่านก่อน แล้วจัดฉากให้เสร็จ ค่อยเปิดให้ผู้เล่นดู</p>
     <h2>ข้อความบรรยายบนจอ</h2>
-    <div class="stack"><textarea id="caption" rows="2" maxlength="200" placeholder="เช่น ประตูหินค่อย ๆ เปิดออก…"></textarea>
+    <div class="stack"><button id="sceneSay" hidden>ใส่บทบรรยายของฉากนี้</button><textarea id="caption" rows="2" maxlength="200" placeholder="เช่น ประตูหินค่อย ๆ เปิดออก…"></textarea>
     <div class="row"><button id="capShow">แสดง</button><button id="capHide">ซ่อน</button></div></div>
     <h2>บันทึกลับของผู้คุม</h2><textarea id="notes" rows="4" placeholder="ผู้เล่นไม่เห็นช่องนี้"></textarea>
    </section>
@@ -125,6 +125,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <!-- รายชื่อเกม -->
 <script src="games/list.js"></script>
+<script src="games/heroes/heroes.js"></script>
 <!-- ระบบกลาง (ลำดับสำคัญ) -->
 <script src="js/config.js"></script>
 <script src="js/loader.js"></script>
