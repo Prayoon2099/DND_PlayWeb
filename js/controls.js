@@ -3,7 +3,7 @@ const btn=(parent,label,fn)=>{const b=document.createElement('button');b.type='b
 const picks=[];
 const game=()=>GAMES[gameId];
 const charOf=k=>game().characters[k.kind];
-function commit(){renderDesk();applySound();flush()}
+function commit(){placeOnGrid();renderDesk();applySound();flush()}
 function choices(id,map,key){for(const [v,n] of Object.entries(map)){const b=btn($(id),n,()=>{if(key==='scene'&&S.scene!==v)selected=null;S[key]=v;commit()});picks.push([b,key,v])}}
 const tok=()=>S.tokens.find(k=>k.id===selected);
 const change=fn=>{const k=tok();if(k){fn(k);commit()}};
@@ -48,13 +48,13 @@ function addToken(){
  if(S.tokens.length>=MAX_TOKENS){status('ตัวละครเต็ม ('+MAX_TOKENS+' ตัว)');return}
  const kind=$('newKind').value,c=game().characters[kind];if(!c)return;
  const hp=c.hp||10,n=S.tokens.length,id='t'+Date.now().toString(36);
- S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',scene:S.scene,...kitFor(c),hp,maxHp:hp,showHp:true,stats:statsFor(c)});
+ S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',scene:S.scene,cells:c.cells||1,color:TOKEN_COLORS[n%TOKEN_COLORS.length],...kitFor(c),hp,maxHp:hp,showHp:true,stats:statsFor(c)});
  selected=id;$('newName').value='';commit();
 }
 $('add').onclick=addToken;
 $('flip').onclick=()=>change(k=>k.face*=-1);
-$('bigger').onclick=()=>change(k=>k.size=Math.min(2,k.size*1.15));
-$('smaller').onclick=()=>change(k=>k.size=Math.max(.5,k.size/1.15));
+$('bigger').onclick=()=>change(k=>{if(gridOn())k.cells=Math.min(4,k.cells+1);else k.size=Math.min(2,k.size*1.15)});
+$('smaller').onclick=()=>change(k=>{if(gridOn())k.cells=Math.max(1,k.cells-1);else k.size=Math.max(.5,k.size/1.15)});
 $('del').onclick=()=>{S.tokens=S.tokens.filter(k=>k.id!==selected);selected=null;commit()};
 $('hp').onchange=()=>change(k=>setHp(k,$('hp').value));
 $('maxHp').onchange=()=>change(k=>{const full=k.hp===k.maxHp;k.maxHp=toHp($('maxHp').value,1,HP_LIMIT);setHp(k,full?k.maxHp:k.hp)});
@@ -94,16 +94,29 @@ function renderDesk(){
  $('awayBox').hidden=!away.children.length;
  const k=tok();$('sel').hidden=!k;if(k){$('selName').textContent='สั่ง: '+k.name;$('tokenScene').value=k.scene;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false;
   for(const v in STATS){$('stat-'+v).value=k.stats[v];$('mod-'+v).textContent=signed(modifier(k.stats[v]))}}
- renderRollWho();renderInventory();
+ renderRollWho();renderInventory();renderGridControls();
 }
 
 /* แตะ / ลากตัวละครบนเวที */
 let drag=null;
 const cvPos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1600,y:(e.clientY-r.top)/r.height*900}};
 const clamp=p=>({x:Math.max(40,Math.min(1560,p.x)),y:Math.max(560,Math.min(850,p.y))});
-cv.onpointerdown=e=>{if(role!=='dm'||!gameId)return;const p=cvPos(e);
- const hit=S.tokens.filter(here).sort((a,b)=>b.y-a.y).find(k=>Math.abs(p.x-k.x)<70*k.size&&p.y<k.y+30&&p.y>k.y-heightOf(charOf(k))*.85*k.size);
- if(hit){selected=hit.id;drag={id:hit.id,sx:p.x,sy:p.y,dx:p.x-hit.x,dy:p.y-hit.y,moved:false};cv.setPointerCapture(e.pointerId);renderDesk()}
- else if(tok()&&here(tok()))change(k=>Object.assign(k,clamp(p),{face:p.x<k.x?-1:1}))};
-cv.onpointermove=e=>{if(!drag)return;const p=cvPos(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<14)return;drag.moved=true;const k=tok();if(k){Object.assign(k,clamp({x:p.x-drag.dx,y:p.y-drag.dy}));const a=anim.get(k.id);if(a){a.x=k.x;a.y=k.y}}};
+/* ตำแหน่งที่ใช้อยู่ขึ้นกับโหมด: ภาพฉาก = x,y  ตาราง = gx,gy */
+const hitToken=p=>{const list=S.tokens.filter(here);
+ if(gridOn())return list.reverse().find(k=>Math.hypot(p.x-k.gx,p.y-k.gy)<+S.cell*k.cells*.5);
+ return list.sort((a,b)=>b.y-a.y).find(k=>Math.abs(p.x-k.x)<70*k.size&&p.y<k.y+30&&p.y>k.y-heightOf(charOf(k))*.85*k.size)};
+cv.onpointerdown=e=>{if(role!=='dm'||!gameId)return;const p=cvPos(e),hit=hitToken(p);
+ if(hit){selected=hit.id;drag={id:hit.id,sx:p.x,sy:p.y,dx:p.x-(gridOn()?hit.gx:hit.x),dy:p.y-(gridOn()?hit.gy:hit.y),from:{gx:hit.gx,gy:hit.gy},moved:false};cv.setPointerCapture(e.pointerId);renderDesk()}
+ else if(tok()&&here(tok()))change(k=>Object.assign(k,gridOn()?snap(p.x,p.y,k.cells):{...clamp(p),face:p.x<k.x?-1:1}))};
+cv.onpointermove=e=>{if(!drag)return;const p=cvPos(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<14)return;drag.moved=true;const k=tok();if(!k)return;
+ const at={x:p.x-drag.dx,y:p.y-drag.dy};
+ Object.assign(k,gridOn()?snap(at.x,at.y,k.cells):clamp(at));
+ const a=anim.get(k.id);if(a){a.x=gridOn()?k.gx:k.x;a.y=gridOn()?k.gy:k.y}};
 cv.onpointerup=cv.onpointercancel=()=>{if(drag&&drag.moved)commit();drag=null};
+/* ขณะลากบนตาราง บอกระยะที่เดิน (เห็นเฉพาะผู้คุม) */
+function drawMeasure(){
+ const k=drag&&drag.moved&&tok();if(!k)return;
+ const n=gridDistance(drag.from,k);
+ L(drag.from.gx,drag.from.gy,k.gx,k.gy,'#e8b04bcc',5);
+ g.textAlign='center';g.font='600 30px "IBM Plex Sans Thai",sans-serif';outlined(n+' ช่อง · '+n*FEET_PER_CELL+' ฟุต',k.gx,Math.max(34,k.gy-+S.cell*k.cells*.55));
+}

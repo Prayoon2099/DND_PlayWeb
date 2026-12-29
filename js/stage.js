@@ -15,13 +15,19 @@ function frame(now){
  const G=ready(gameId)?GAMES[gameId]:null;
  if(G&&(dm||!S.curtain)){
   g.save();if(shake>0){g.translate((Math.random()-.5)*shake*30,(Math.random()-.5)*shake*30);shake-=dt}
-  paintScene(G.id,G.scenes[S.scene],t);
+  const grid=gridOn();
+  if(grid)paintMap(G,t);else paintScene(G.id,G.scenes[S.scene],t);
   const vis=S.tokens.filter(k=>here(k)&&(dm||!k.hidden));
   for(const id of [...anim.keys()])if(!vis.some(k=>k.id===id))anim.delete(id); /* ย้ายฉากแล้วกลับมา: ไม่เดินจากจุดเก่า */
-  for(const k of vis){let a=anim.get(k.id);if(!a){a={x:k.x,y:k.y,actN:k.actN,t0:-9};anim.set(k.id,a)}
-   const dx=k.x-a.x,dy=k.y-a.y,d=Math.hypot(dx,dy),step=Math.min(d,420*dt);a.walk=d>2;if(d>0){a.x+=dx/d*step;a.y+=dy/d*step}
+  for(const k of vis){const tx=grid?k.gx:k.x,ty=grid?k.gy:k.y;let a=anim.get(k.id);if(!a||a.grid!==grid){a={x:tx,y:ty,grid,actN:k.actN,t0:-9};anim.set(k.id,a)}
+   const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),step=Math.min(d,420*dt);a.walk=d>2;if(d>0){a.x+=dx/d*step;a.y+=dy/d*step}
    if(k.actN!==a.actN){a.actN=k.actN;a.t0=t}}
-  for(const k of [...vis].sort((p,q)=>anim.get(p.id).y-anim.get(q.id).y)){
+  if(grid){
+   const pose=k=>{const a=anim.get(k.id),e=t-a.t0;return [a,e<.9?k.act:null,e]};
+   for(const k of vis)drawMarker(k,...pose(k),dm);
+   for(const k of vis)drawMarkerLabel(k,anim.get(k.id));
+   if(dm)drawMeasure();
+  }else for(const k of [...vis].sort((p,q)=>anim.get(p.id).y-anim.get(q.id).y)){
    const c=G.characters[k.kind],a=anim.get(k.id),e=t-a.t0,live=e<.9?k.act:null,s=k.size*(.75+(a.y-600)/900);
    const dir=a.walk&&Math.abs(k.x-a.x)>3?Math.sign(k.x-a.x):k.face;
    g.save();g.globalAlpha=k.hidden?.4:1;g.translate(a.x,a.y);

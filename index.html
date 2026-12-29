@@ -32,6 +32,11 @@
   <aside class="desk" id="desk" hidden>
    <div class="tabs" id="tabs"></div>
    <section data-tab="scene">
+    <h2>รูปแบบเวที</h2><div class="grid" id="modes"></div>
+    <div id="gridOptions" hidden>
+     <h2>พื้นตาราง</h2><div class="grid3" id="floors"></div>
+     <h2>ขนาดช่อง (1 ช่อง = 5 ฟุต)</h2><div class="grid3" id="cells"></div>
+    </div>
     <h2>ฉาก</h2><div class="grid" id="scenes"></div>
     <h2>ม่าน</h2><button id="curtain" style="width:100%"></button>
     <p class="hint">ปิดม่านก่อน แล้วจัดฉากให้เสร็จ ค่อยเปิดให้ผู้เล่นดู</p>
@@ -53,6 +58,7 @@
      <label class="row move">ย้ายไปฉาก <select id="tokenScene"></select></label>
      <div class="row hp"><label>เลือด <input type="number" id="hp" min="0" max="9999"></label><label>สูงสุด <input type="number" id="maxHp" min="1" max="9999"></label></div>
      <div class="row hp"><input type="number" id="hpStep" min="0" max="9999" value="5" aria-label="จำนวน"><button id="damage">โดนดาเมจ</button><button id="heal">ฟื้นฟู</button></div>
+     <div id="markerColor" hidden><div class="row swatches" id="colors"></div></div>
      <label class="check"><input type="checkbox" id="showHp"> ผู้เล่นเห็นแถบเลือด</label>
      <h2>ค่าสถานะ (Info)</h2><div class="grid3 stats" id="stats"></div><div class="grid3" id="acts"></div>
      <div class="row" style="margin-top:8px"><button id="flip">หันกลับ</button><button id="bigger">ใหญ่ขึ้น</button><button id="smaller">เล็กลง</button><button id="del">ลบ</button></div>
@@ -131,11 +137,13 @@
 <script src="js/hp.js"></script>
 <script src="js/dice.js"></script>
 <script src="js/stage.js"></script>
+<script src="js/grid.js"></script>
 <script src="js/sheet.js"></script>
 <script src="js/network.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/dice-controls.js"></script>
 <script src="js/inventory.js"></script>
+<script src="js/grid-controls.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

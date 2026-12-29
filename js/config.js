@@ -10,7 +10,7 @@ const MAX_TOKENS=60; /* รวมทุกฉาก */
 
 /* สถานะปัจจุบันของเวที */
 let gameId=null, S=null, role=null, selected=null, seen=null;
-const blank=()=>({scene:'',weather:'none',amb:'none',curtain:false,caption:'',tokens:[],fx:{n:0,type:''},snd:{n:0,type:''},notes:'',music:'',mvol:.8,clip:{n:0,file:''},dice:{n:0,rolls:[],secret:false,bonus:0,label:''},sheet:null});
+const blank=()=>({scene:'',weather:'none',amb:'none',curtain:false,caption:'',tokens:[],fx:{n:0,type:''},snd:{n:0,type:''},notes:'',music:'',mvol:.8,clip:{n:0,file:''},dice:{n:0,rolls:[],secret:false,bonus:0,label:''},sheet:null,mode:'story',cell:100,floors:{}});
 S=blank();
 /* ตัวละครแต่ละตัวอยู่ฉากของตัวเอง จะเห็นก็ต่อเมื่อเปิดฉากนั้น */
 const here=k=>k.scene===S.scene;

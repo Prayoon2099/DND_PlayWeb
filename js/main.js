@@ -16,6 +16,7 @@ function loadStage(id){
  for(const k of s.tokens)if(!k.stats)k.stats=statsFor(GAMES[id].characters[k.kind]);
  for(const k of s.tokens)if(!k.skills)Object.assign(k,kitFor(GAMES[id].characters[k.kind]));
  for(const k of s.tokens)if(!scenes[k.scene])k.scene=s.scene; /* เวทีเก่า หรือฉากถูกลบ */
+ for(const k of s.tokens)if(!k.cells)k.cells=(GAMES[id].characters[k.kind]||{}).cells||1;
  return s;
 }
 function resetStage(){selected=null;anim.clear();parts=[];shake=flash=0;clearDice();$('diceResult').textContent=''}
@@ -24,7 +25,7 @@ function openGame(id){
  gameId=id;S=loadStage(id);resetStage();
  $('home').hidden=true;$('play').hidden=false;$('homeBtn').hidden=false;
  $('title').textContent=GAMES[id].info.title;
- buildGameControls();$('caption').value=S.caption;$('notes').value=S.notes;
+ buildGameControls();placeOnGrid();$('caption').value=S.caption;$('notes').value=S.notes;
  commit();
 }
 function showHome(){
