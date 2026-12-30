@@ -16,8 +16,9 @@ function frame(now){
  if(G&&(dm||!S.curtain)){
   g.save();if(shake>0){g.translate((Math.random()-.5)*shake*30,(Math.random()-.5)*shake*30);shake-=dt}
   const grid=gridOn();
-  if(grid)paintMap(G,t);else paintScene(G.id,G.scenes[S.scene],t);
-  const vis=S.tokens.filter(k=>here(k)&&(dm||!k.hidden));
+  const atlas=atlasOn();
+  if(atlas)paintWorld(G,t,dm);else if(grid)paintMap(G,t);else paintScene(G.id,G.scenes[S.scene],t);
+  const vis=atlas?[]:S.tokens.filter(k=>here(k)&&(dm||!k.hidden));
   for(const id of [...anim.keys()])if(!vis.some(k=>k.id===id))anim.delete(id); /* ย้ายฉากแล้วกลับมา: ไม่เดินจากจุดเก่า */
   for(const k of vis){const tx=grid?k.gx:k.x,ty=grid?k.gy:k.y;let a=anim.get(k.id);if(!a||a.grid!==grid){a={x:tx,y:ty,grid,actN:k.actN,t0:-9};anim.set(k.id,a)}
    const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),step=Math.min(d,420*dt);a.walk=d>2;if(d>0){a.x+=dx/d*step;a.y+=dy/d*step}
@@ -26,7 +27,7 @@ function frame(now){
    const pose=k=>{const a=anim.get(k.id),e=t-a.t0;return [a,e<.9?k.act:null,e]};
    for(const k of vis)drawMarker(k,...pose(k),dm);
    for(const k of vis)drawMarkerLabel(k,anim.get(k.id));
-   if(dm)drawMeasure();
+   if(dm&&!atlas)drawMeasure();
   }else for(const k of [...vis].sort((p,q)=>anim.get(p.id).y-anim.get(q.id).y)){
    const c=G.characters[k.kind],a=anim.get(k.id),e=t-a.t0,live=e<.9?k.act:null,s=k.size*(.75+(a.y-600)/900);
    const dir=a.walk&&Math.abs(k.x-a.x)>3?Math.sign(k.x-a.x):k.face;
@@ -42,13 +43,13 @@ function frame(now){
    g.font='600 24px "IBM Plex Sans Thai",sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#000b';g.globalAlpha=k.hidden?.5:1;g.strokeText(k.name,a.x,a.y+38);g.fillStyle='#fff';g.fillText(k.name,a.x,a.y+38);drawHp(k,a.x,a.y+46);g.globalAlpha=1;
    if(k.say&&!k.hidden)bubble(a.x,top,k.say);
   }
-  if(S.weather==='rain')for(let i=0;i<260;i++){const x=(rnd(i)*1800-t*180)%1800,y=(rnd(i+7)*900+t*1100)%900;L((x+1800)%1800,y,(x+1800)%1800-7,y+28,'#bcd8ff88',2)}
-  if(S.weather==='snow')for(let i=0;i<220;i++)C((rnd(i)*1600+Math.sin(t+i)*35+1600)%1600,(rnd(i+7)*900+t*(40+rnd(i)*60))%900,2+rnd(i+3)*3,'#fffc');
-  if(S.weather==='fog')for(let i=0;i<14;i++)glow((rnd(i)*2000+t*(12+i*2))%2200-300,420+rnd(i+4)*420,330,'rgba(215,220,230,.38)');
+  if(!atlas&&S.weather==='rain')for(let i=0;i<260;i++){const x=(rnd(i)*1800-t*180)%1800,y=(rnd(i+7)*900+t*1100)%900;L((x+1800)%1800,y,(x+1800)%1800-7,y+28,'#bcd8ff88',2)}
+  if(!atlas&&S.weather==='snow')for(let i=0;i<220;i++)C((rnd(i)*1600+Math.sin(t+i)*35+1600)%1600,(rnd(i+7)*900+t*(40+rnd(i)*60))%900,2+rnd(i+3)*3,'#fffc');
+  if(!atlas&&S.weather==='fog')for(let i=0;i<14;i++)glow((rnd(i)*2000+t*(12+i*2))%2200-300,420+rnd(i+4)*420,330,'rgba(215,220,230,.38)');
   parts=parts.filter(p=>(p.life-=dt)>0);
   for(const p of parts){if(p.bolt){let x=p.x,y=0;for(let i=1;i<=9;i++){const nx=p.x+(rnd(i+Math.floor(t*25))-.5)*180,ny=i*80;L(x,y,nx,ny,'#f4f7ff',8);x=nx;y=ny}}else{p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=Math.min(1,p.life*2);C(p.x,p.y,p.r,p.c);g.globalAlpha=1}}
   if(flash>0){R(0,0,1600,900,`rgba(235,240,255,${flash*.8})`);flash-=dt*3}
-  if(S.caption){g.font='500 36px "Pridi","IBM Plex Sans Thai",serif';const l=wrap(S.caption,1350),h=l.length*52+30;R(0,900-h,1600,h,'rgba(10,8,14,.82)');g.fillStyle='#f3e6c4';g.textAlign='center';l.forEach((s,i)=>g.fillText(s,800,900-h+55+i*52))}
+  if(S.caption&&!atlas){g.font='500 36px "Pridi","IBM Plex Sans Thai",serif';const l=wrap(S.caption,1350),h=l.length*52+30;R(0,900-h,1600,h,'rgba(10,8,14,.82)');g.fillStyle='#f3e6c4';g.textAlign='center';l.forEach((s,i)=>g.fillText(s,800,900-h+55+i*52))}
   g.restore();
   if(dm&&S.curtain){R(0,0,1600,70,'rgba(120,30,30,.85)');g.fillStyle='#fff';g.font='600 30px "IBM Plex Sans Thai",sans-serif';g.textAlign='center';g.fillText('ม่านปิดอยู่ ผู้เล่นยังมองไม่เห็นฉากนี้',800,46)}
  }else{g.textAlign='center';g.fillStyle='#8d86a6';g.font='500 46px "Pridi",serif';g.fillText(!role?'กำลังโหลด…':!gameId?'รอผู้คุมเลือกเกม…':'รอผู้คุมเปิดม่าน…',800,460)}

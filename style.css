@@ -74,6 +74,7 @@ body.player #sheetClose{display:none}
 .swatches{margin-top:8px}
 .swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
 .swatches button.on{border:3px solid #fff}
+#pMap.on{outline:2px solid #e8b04b}
 #builds button{width:auto;height:auto;border-radius:8px}
 #looks .swatches>span:first-child{min-width:4.5em}
 

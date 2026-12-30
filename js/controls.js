@@ -3,7 +3,7 @@ const btn=(parent,label,fn)=>{const b=document.createElement('button');b.type='b
 const picks=[];
 const game=()=>GAMES[gameId];
 const charOf=k=>game().characters[k.kind];
-function commit(){placeOnGrid();renderDesk();applySound();flush()}
+function commit(){trackPlace();placeOnGrid();renderDesk();applySound();flush()}
 function choices(id,map,key){for(const [v,n] of Object.entries(map)){const b=btn($(id),n,()=>{if(key==='scene'&&S.scene!==v)selected=null;S[key]=v;commit()});picks.push([b,key,v])}}
 const tok=()=>S.tokens.find(k=>k.id===selected);
 const change=fn=>{const k=tok();if(k){fn(k);commit()}};
@@ -36,7 +36,7 @@ function buildGameControls(){
  }
  $('tokenScene').textContent='';
  for(const [v,sc] of Object.entries(game().scenes))$('tokenScene').add(new Option(sc.name,v));
- buildSoundFolders();
+ buildSoundFolders();buildWorldControls();
 }
 
 /* เสียงจากไฟล์: 1 โฟลเดอร์ = 1 หมวดที่พับ/กางได้ */
@@ -84,6 +84,9 @@ for(const [v,n] of Object.entries(STATS)){
 }
 $('tokenScene').onchange=()=>change(k=>k.scene=$('tokenScene').value);
 $('sayBtn').onclick=()=>change(k=>{k.say=$('say').value.trim()});
+$('atlas').onclick=()=>{S.atlas=!S.atlas;commit()};
+$('allPlaces').onchange=()=>{S.allPlaces=$('allPlaces').checked;commit()};
+$('trailClear').onclick=()=>{S.trail=S.at?[S.at]:[];commit()};
 $('curtain').onclick=()=>{S.curtain=!S.curtain;commit()};
 $('sceneSay').onclick=()=>{const sc=game().scenes[S.scene];$('caption').value=sc.say||''};
 $('capShow').onclick=()=>{S.caption=$('caption').value.trim();commit()};
@@ -110,7 +113,7 @@ function renderDesk(){
  const k=tok();$('sel').hidden=!k;renderLooks(k);if(k){$('selName').textContent='สั่ง: '+k.name;$('tokenScene').value=k.scene;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false;
   for(const v in STATS){$('stat-'+v).value=k.stats[v];$('mod-'+v).textContent=signed(modifier(k.stats[v]))}}
  $('sceneSay').hidden=!game().scenes[S.scene].say;
- renderRollWho();renderInventory();renderGridControls();
+ renderRollWho();renderInventory();renderGridControls();renderWorldControls();
 }
 
 /* แตะ / ลากตัวละครบนเวที */
@@ -121,7 +124,7 @@ const clamp=p=>({x:Math.max(40,Math.min(1560,p.x)),y:Math.max(560,Math.min(850,p
 const hitToken=p=>{const list=S.tokens.filter(here);
  if(gridOn())return list.reverse().find(k=>Math.hypot(p.x-k.gx,p.y-k.gy)<+S.cell*k.cells*.5);
  return list.sort((a,b)=>b.y-a.y).find(k=>Math.abs(p.x-k.x)<70*k.size&&p.y<k.y+30&&p.y>k.y-heightOf(charOf(k))*.85*k.size)};
-cv.onpointerdown=e=>{if(role!=='dm'||!gameId)return;const p=cvPos(e),hit=hitToken(p);
+cv.onpointerdown=e=>{if(role!=='dm'||!gameId)return;if(atlasOn())return tapWorld(cvPos(e));const p=cvPos(e),hit=hitToken(p);
  if(hit){selected=hit.id;drag={id:hit.id,sx:p.x,sy:p.y,dx:p.x-(gridOn()?hit.gx:hit.x),dy:p.y-(gridOn()?hit.gy:hit.y),from:{gx:hit.gx,gy:hit.gy},moved:false};cv.setPointerCapture(e.pointerId);renderDesk()}
  else if(tok()&&here(tok()))change(k=>Object.assign(k,gridOn()?snap(p.x,p.y,k.cells):{...clamp(p),face:p.x<k.x?-1:1}))};
 cv.onpointermove=e=>{if(!drag)return;const p=cvPos(e);if(!drag.moved&&Math.hypot(p.x-drag.sx,p.y-drag.sy)<14)return;drag.moved=true;const k=tok();if(!k)return;

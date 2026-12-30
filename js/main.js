@@ -5,12 +5,13 @@ addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
 $('soundBtn').onclick=$('pSound').onclick=enableSound;
 $('vol').oninput=()=>{vol=+$('vol').value;if(master)master.gain.value=vol;syncElementVolume()};
 $('pFull').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?d.requestFullscreen():Promise.reject()).catch(()=>{})};
+$('pMap').onclick=()=>{myAtlas=!myAtlas;$('pMap').classList.toggle('on',myAtlas)};
 $('homeBtn').onclick=()=>{location.hash=''};
 
 function loadStage(id){
  let saved=null;
  try{saved=JSON.parse(localStorage.getItem(saveKey(id))||(id==='GAME_Fantasy'?localStorage.getItem('dnd-stage'):null))}catch(e){}
- const s={...blank(),...saved,music:'',dice:blank().dice,sheet:null},scenes=GAMES[id].scenes; /* เปิดเกมใหม่ยังไม่เล่นเพลง */
+ const s={...blank(),...saved,atlas:false,music:'',dice:blank().dice,sheet:null},scenes=GAMES[id].scenes; /* เปิดเกมใหม่ยังไม่เล่นเพลง */
  if(!scenes[s.scene])s.scene=Object.keys(scenes)[0];
  for(const k of s.tokens)if(k.maxHp===undefined){const c=GAMES[id].characters[k.kind];k.maxHp=k.hp=(c&&c.hp)||10;k.showHp=true} /* เวทีที่บันทึกไว้ก่อนมีระบบเลือด */
  for(const k of s.tokens)if(!k.stats)k.stats=statsFor(GAMES[id].characters[k.kind]);

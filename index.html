@@ -38,6 +38,13 @@
      <h2>ขนาดช่อง (1 ช่อง = 5 ฟุต)</h2><div class="grid3" id="cells"></div>
     </div>
     <h2>ฉาก</h2><div class="grid" id="scenes"></div>
+    <div id="worldBox" hidden>
+     <h2>แผนที่โลก</h2><button id="atlas" style="width:100%"></button>
+     <p class="hint">หมุดเดินตามฉากที่เลือก (ตอนม่านเปิด) กดชื่อด้านล่างหรือแตะบนแผนที่เพื่อย้ายเองได้</p>
+     <div class="grid" id="places"></div>
+     <label class="check"><input type="checkbox" id="allPlaces"> ผู้เล่นเห็นชื่อสถานที่ทั้งหมด</label>
+     <button id="trailClear" style="width:100%">ล้างเส้นทางที่เดินมา</button>
+    </div>
     <h2>ม่าน</h2><button id="curtain" style="width:100%"></button>
     <p class="hint">ปิดม่านก่อน แล้วจัดฉากให้เสร็จ ค่อยเปิดให้ผู้เล่นดู</p>
     <h2>ข้อความบรรยายบนจอ</h2>
@@ -126,7 +133,7 @@
   </aside>
  </div>
 </div>
-<div class="float" id="float"><button id="pSound">เปิดเสียง</button><button id="pFull">เต็มจอ</button></div>
+<div class="float" id="float"><button id="pMap" hidden>แผนที่</button><button id="pSound">เปิดเสียง</button><button id="pFull">เต็มจอ</button></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <!-- รายชื่อเกม -->
 <script src="games/list.js"></script>
@@ -142,6 +149,7 @@
 <script src="js/stats.js"></script>
 <script src="js/hp.js"></script>
 <script src="js/dice.js"></script>
+<script src="js/world.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/grid.js"></script>
 <script src="js/sheet.js"></script>
