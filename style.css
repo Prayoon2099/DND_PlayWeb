@@ -74,6 +74,8 @@ body.player #sheetClose{display:none}
 .swatches{margin-top:8px}
 .swatches button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
 .swatches button.on{border:3px solid #fff}
+#builds button{width:auto;height:auto;border-radius:8px}
+#looks .swatches>span:first-child{min-width:4.5em}
 
 /* หน้าเลือกเกม */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}

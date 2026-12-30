@@ -14,6 +14,15 @@ for(const [v,n] of Object.entries(FX))btn($('fx'),n,()=>{S.fx={n:Date.now(),type
 for(const [v,n] of Object.entries(SFX))btn($('sfx'),n,()=>{if(!ac)enableSound();S.snd={n:Date.now(),type:v};playSfx(v);commit()});
 for(const [v,n] of Object.entries(ACTS))btn($('acts'),n,()=>change(k=>{if(v==='down')k.down=true;else if(v==='up')k.down=false;else{k.act=v;k.actN=Date.now()}}));
 
+SKIN_TONES.forEach((color,i)=>{const b=btn($('skins'),'',()=>change(k=>k.skin=i));b.style.background=color;b.dataset.skin=i;b.setAttribute('aria-label','สีผิวแบบที่ '+(i+1))});
+BUILDS.forEach((name,i)=>{btn($('builds'),name,()=>change(k=>k.build=i)).dataset.build=i});
+function renderLooks(k){
+ const c=k&&charOf(k);$('looks').hidden=!(c&&c.variants);if($('looks').hidden)return;
+ const l=lookOf(c,k);
+ for(const b of $('skins').children)b.classList.toggle('on',+b.dataset.skin===l.skin);
+ for(const b of $('builds').children)b.classList.toggle('on',+b.dataset.build===l.build);
+}
+
 /* ปุ่มฉากและรายชื่อตัวละคร: สร้างใหม่ทุกครั้งที่เปลี่ยนเกม */
 function buildGameControls(){
  for(let i=picks.length-1;i>=0;i--)if(picks[i][1]==='scene')picks.splice(i,1);
@@ -53,7 +62,7 @@ function addToken(){
  if(S.tokens.length>=MAX_TOKENS){status('ตัวละครเต็ม ('+MAX_TOKENS+' ตัว)');return}
  const kind=$('newKind').value,c=game().characters[kind];if(!c)return;
  const hp=c.hp||10,n=S.tokens.length,id='t'+Date.now().toString(36);
- S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',scene:S.scene,cells:c.cells||1,color:c.color||TOKEN_COLORS[n%TOKEN_COLORS.length],...kitFor(c),hp,maxHp:hp,showHp:true,stats:statsFor(c)});
+ S.tokens.push({id,kind,name:$('newName').value.trim()||c.name,x:300+(n*190)%1100,y:700+(n%3)*50,face:1,size:1,hidden:true,down:false,act:'',actN:0,say:'',scene:S.scene,cells:c.cells||1,...(c.variants?lookOf(c):{}),color:c.color||TOKEN_COLORS[n%TOKEN_COLORS.length],...kitFor(c),hp,maxHp:hp,showHp:true,stats:statsFor(c)});
  selected=id;$('newName').value='';commit();
 }
 $('add').onclick=addToken;
@@ -98,7 +107,7 @@ function renderDesk(){
   else{btn(row,'พามาที่นี่',()=>{k.scene=S.scene;selected=k.id;commit()});away.appendChild(row)}}
  if(!list.children.length)list.textContent='ยังไม่มีตัวละครในฉากนี้';
  $('awayBox').hidden=!away.children.length;
- const k=tok();$('sel').hidden=!k;if(k){$('selName').textContent='สั่ง: '+k.name;$('tokenScene').value=k.scene;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false;
+ const k=tok();$('sel').hidden=!k;renderLooks(k);if(k){$('selName').textContent='สั่ง: '+k.name;$('tokenScene').value=k.scene;$('hp').value=k.hp;$('maxHp').value=k.maxHp;$('showHp').checked=k.showHp!==false;
   for(const v in STATS){$('stat-'+v).value=k.stats[v];$('mod-'+v).textContent=signed(modifier(k.stats[v]))}}
  $('sceneSay').hidden=!game().scenes[S.scene].say;
  renderRollWho();renderInventory();renderGridControls();

@@ -58,6 +58,11 @@
      <label class="row move">ย้ายไปฉาก <select id="tokenScene"></select></label>
      <div class="row hp"><label>เลือด <input type="number" id="hp" min="0" max="9999"></label><label>สูงสุด <input type="number" id="maxHp" min="1" max="9999"></label></div>
      <div class="row hp"><input type="number" id="hpStep" min="0" max="9999" value="5" aria-label="จำนวน"><button id="damage">โดนดาเมจ</button><button id="heal">ฟื้นฟู</button></div>
+     <div id="looks" hidden>
+      <h2>รูปร่างหน้าตา</h2>
+      <div class="row swatches"><span>สีผิว</span><span class="row" id="skins"></span></div>
+      <div class="row swatches"><span>รูปร่าง</span><span class="row" id="builds"></span></div>
+     </div>
      <div id="markerColor" hidden><div class="row swatches" id="colors"></div></div>
      <label class="check"><input type="checkbox" id="showHp"> ผู้เล่นเห็นแถบเลือด</label>
      <h2>ค่าสถานะ (Info)</h2><div class="grid3 stats" id="stats"></div><div class="grid3" id="acts"></div>

@@ -37,7 +37,7 @@ function frame(now){
    if(live==='attack')g.translate(dir*Math.sin(Math.min(1,e*2)*Math.PI)*70,0);
    if(live==='hurt'){g.translate(Math.sin(e*55)*12*(1-e),0);glow(0,-90*s,110*s,`rgba(255,30,30,${.8*(1-e)})`)}
    if(k.down){g.rotate(-dir*Math.PI/2);g.translate(0,20)}
-   g.scale(dir*s,s);paintCharacter(G.id,c,k.down?0:t+rnd(k.x),a.walk&&!k.down,live);g.restore();
+   g.scale(dir*s,s);paintCharacter(G.id,c,k.down?0:t+rnd(k.x),a.walk&&!k.down,live,k);g.restore();
    const top=a.y-(k.down?70:heightOf(c)+30)*s;
    g.font='600 24px "IBM Plex Sans Thai",sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#000b';g.globalAlpha=k.hidden?.5:1;g.strokeText(k.name,a.x,a.y+38);g.fillStyle='#fff';g.fillText(k.name,a.x,a.y+38);drawHp(k,a.x,a.y+46);g.globalAlpha=1;
    if(k.say&&!k.hidden)bubble(a.x,top,k.say);

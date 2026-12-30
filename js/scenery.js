@@ -36,10 +36,19 @@ function missingLabel(x,y,text){g.font='500 26px "IBM Plex Sans Thai",sans-serif
 
 const heightOf=c=>(c&&c.height)||220;
 
+/* ตัวละครที่เลือกรูปร่างได้ (c.variants): รูปชื่อ <variants>_<สีผิว 0-3>_<รูปร่าง 0-2>.webp */
+const SKIN_TONES=['#f2cdb2','#dca87e','#b07850','#6e4630'],BUILDS=['ผอม','สมส่วน','อ้วน'];
+const lookOf=(c,k)=>({skin:(k&&k.skin)??c.skin??0,build:(k&&k.build)??c.build??1});
+function spriteOf(id,c,k){
+ const base=image(id,c.image);
+ if(!c.variants||!k)return base;
+ const l=lookOf(c,k),im=image(id,c.variants+'_'+l.skin+'_'+l.build+'.webp');
+ return loaded(im)?im:base; /* ยังโหลดไม่เสร็จ: ใช้รูปเริ่มต้นไปก่อน */
+}
 /* จุด 0,0 คือเท้าของตัวละคร ตัวละครหันหน้าไปทางขวา */
-function paintCharacter(id,c,t,walk,act){
+function paintCharacter(id,c,t,walk,act,k){
  if(c&&c.image){
-  const im=image(id,c.image),h=heightOf(c);
+  const im=spriteOf(id,c,k),h=heightOf(c);
   if(loaded(im)){
    const w=h*im.naturalWidth/im.naturalHeight,bob=walk?Math.abs(Math.sin(t*11))*10:Math.sin(t*2.5)*2;
    if(act==='cast')glow(0,-h/2,h*.7,'rgba(150,230,255,.75)');
