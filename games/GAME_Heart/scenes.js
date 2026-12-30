@@ -23,4 +23,8 @@ gameScenes({
    say:'ลมหนาวพัดบนยอดหอคอย โคมอรุณสั่นไหวใกล้ดับ เบื้องล่างม่านหมอกล้อมเมืองไว้ทุกทิศ'},
  sea:{name:'ริมทะเล', video:'assets/scenes/sea.mp4', image:'assets/scenes/sea.jpg', floor:'sand',
    say:'พระอาทิตย์แตะผิวน้ำ เสียงคลื่นซัดเข้าหาดช้า ๆ ลมมีกลิ่นเกลือ'},
+ shop:{name:'ร้านค้า', video:'../common/assets/scenes/shop.mp4', image:'../common/assets/scenes/shop.jpg', map:'../common/assets/maps/shop.jpg',
+   say:'กลิ่นสมุนไพรลอยอบอวลในร้าน ขวดยาหลากสีเรียงเต็มชั้น หลังเคาน์เตอร์มีตาชั่งเล็ก ๆ กับกองเหรียญ แมวตัวหนึ่งเหลือบมองพวกเจ้า'},
+ home:{name:'ในบ้าน', video:'../common/assets/scenes/home.mp4', image:'../common/assets/scenes/home.jpg', map:'../common/assets/maps/home.jpg',
+   say:'ไฟในเตาผิงลุกอุ่น หม้อแกงส่งควันกรุ่น ขนมปังวางอยู่บนโต๊ะ แสงเทียนสั่นไหว นอกหน้าต่างคือราตรีที่เงียบงัน'},
 });

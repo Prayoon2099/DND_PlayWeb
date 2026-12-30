@@ -27,4 +27,8 @@ gameScenes({
    say:'ป้ายหลุมเรียงรายใต้แสงจันทร์ ชื่อบนป้ายถูกขูดออกจนหมด ดินตรงหน้าเริ่มขยับ'},
  river:{name:'แม่น้ำสายเงิน', video:'assets/scenes/river.mp4', image:'assets/scenes/river.jpg', map:'assets/maps/river.jpg',
    say:'น้ำใสจนเห็นก้นแม่น้ำ เหรียญอธิษฐานเกลื่อนพื้น คนพายเรือยิ้ม "ค่าข้ามคือเรื่องเล่าหนึ่งเรื่อง"'},
+ shop:{name:'ร้านค้า', video:'../common/assets/scenes/shop.mp4', image:'../common/assets/scenes/shop.jpg', map:'../common/assets/maps/shop.jpg',
+   say:'กลิ่นสมุนไพรลอยอบอวลในร้าน ขวดยาหลากสีเรียงเต็มชั้น หลังเคาน์เตอร์มีตาชั่งเล็ก ๆ กับกองเหรียญ แมวตัวหนึ่งเหลือบมองพวกเจ้า'},
+ home:{name:'ในบ้าน', video:'../common/assets/scenes/home.mp4', image:'../common/assets/scenes/home.jpg', map:'../common/assets/maps/home.jpg',
+   say:'ไฟในเตาผิงลุกอุ่น หม้อแกงส่งควันกรุ่น ขนมปังวางอยู่บนโต๊ะ แสงเทียนสั่นไหว นอกหน้าต่างคือราตรีที่เงียบงัน'},
 });
